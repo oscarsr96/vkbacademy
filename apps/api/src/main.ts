@@ -1,10 +1,15 @@
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
+import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
+import { TRUSTED_PROXIES } from './config/trusted-proxies';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+
+  // Sin esto, req.ip es la del proxy y todo el tráfico anónimo comparte cupo
+  app.set('trust proxy', TRUSTED_PROXIES);
 
   // Security headers (Helmet)
   app.use(helmet());

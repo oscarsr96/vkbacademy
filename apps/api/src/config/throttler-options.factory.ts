@@ -1,6 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { ThrottlerGetTrackerFunction, ThrottlerOptions, ThrottlerStorage } from '@nestjs/throttler';
+import { accountThrottler } from './account-throttle';
 import { ThrottlerStorageRedisService } from '@nest-lab/throttler-storage-redis';
 import Redis from 'ioredis';
 
@@ -85,6 +86,7 @@ export function buildThrottlerOptions(config: ConfigService): ResolvedThrottlerO
       ttl: 60000, // 1 minuto
       limit: 100, // 100 requests por minuto
     },
+    accountThrottler, // solo en rutas marcadas con @AccountThrottle()
   ];
 
   // El cupo se cuenta por usuario autenticado (ver buildTracker), no por IP.

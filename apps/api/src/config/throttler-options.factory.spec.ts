@@ -20,7 +20,10 @@ describe('buildThrottlerOptions', () => {
 
     const options = buildThrottlerOptions(config);
 
-    expect(options.throttlers).toEqual([expect.objectContaining({ ttl: 60000, limit: 100 })]);
+    expect(options.throttlers).toEqual([
+      expect.objectContaining({ ttl: 60000, limit: 100 }),
+      expect.objectContaining({ name: 'account', limit: 10 }),
+    ]);
     expect(options.storage).toBeUndefined();
   });
 
@@ -31,7 +34,10 @@ describe('buildThrottlerOptions', () => {
 
     const options = buildThrottlerOptions(config);
 
-    expect(options.throttlers).toEqual([expect.objectContaining({ ttl: 60000, limit: 100 })]);
+    expect(options.throttlers).toEqual([
+      expect.objectContaining({ ttl: 60000, limit: 100 }),
+      expect.objectContaining({ name: 'account', limit: 10 }),
+    ]);
     expect(options.storage).toBeInstanceOf(ThrottlerStorageRedisService);
   });
 
