@@ -1,12 +1,7 @@
-import axios from 'axios';
 import { useAuthStore } from '../store/auth.store';
+import { refreshSession } from './refresh-session';
 
-const BASE_URL = import.meta.env.VITE_API_URL ?? '/api';
-
-// Memoriza la promesa: /auth/refresh ROTA el token (revoca el usado), así que
-// dos llamadas seguidas harían que la segunda viajase con un token ya revocado
-// y cerrase la sesión. StrictMode monta dos veces en desarrollo, y sin esto el
-// arreglo se convertiría en el bug que intenta corregir.
+// Memoriza la promesa: StrictMode monta dos veces en desarrollo.
 let started: Promise<void> | null = null;
 
 /**
@@ -33,15 +28,11 @@ export function bootstrapSession(): Promise<void> {
     return started;
   }
 
-  started = axios
-    .post(`${BASE_URL}/auth/refresh`, { refreshToken })
-    .then(({ data }) => {
-      useAuthStore.getState().setTokens(data);
-    })
-    .catch(() => {
-      // Token caducado, revocado o API caída: sesión no recuperable
-      useAuthStore.getState().logout();
-    })
+  started = refreshSession()
+    .then(() => undefined)
+    // Si el token ya no vale, refreshSession cierra la sesión. Si la API no
+    // responde, el token se conserva y basta con volver a cargar la página.
+    .catch(() => undefined)
     .finally(() => {
       useAuthStore.getState().setSessionReady(true);
     });

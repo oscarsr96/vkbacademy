@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useAuthStore } from '../store/auth.store';
+import { refreshSession } from './refresh-session';
 import { useAcademyFilterStore } from '../store/academy-filter.store';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? '/api';
@@ -30,23 +31,24 @@ api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
+    // En el login un 401 es «contraseña incorrecta», no una sesión caducada
+    const expired =
+      error.response?.status === 401 &&
+      originalRequest &&
+      !originalRequest._retry &&
+      originalRequest.url !== '/auth/login';
 
-      const refreshToken = useAuthStore.getState().refreshToken;
-      if (!refreshToken) {
-        useAuthStore.getState().logout();
+    if (expired) {
+      originalRequest._retry = true;
+      let accessToken: string;
+      try {
+        accessToken = await refreshSession();
+      } catch {
         return Promise.reject(error);
       }
-
-      try {
-        const { data } = await axios.post(`${BASE_URL}/auth/refresh`, { refreshToken });
-        useAuthStore.getState().setTokens(data);
-        originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
-        return api(originalRequest);
-      } catch {
-        useAuthStore.getState().logout();
-      }
+      // Fuera del try: si lo que falla es la petición repetida, la sesión es buena
+      originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+      return api(originalRequest);
     }
 
     return Promise.reject(error);
