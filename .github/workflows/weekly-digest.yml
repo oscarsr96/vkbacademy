@@ -30,6 +30,11 @@ on:
         type: boolean
         default: true
 
+# `actions: write` es solo para el último paso, que mantiene vivo el cron.
+permissions:
+  contents: read
+  actions: write
+
 jobs:
   digest:
     name: Resumen semanal (${{ inputs.environment || 'prod' }})
@@ -84,3 +89,13 @@ jobs:
           ARGS=()
           if [ "$DRY_RUN" = "true" ]; then ARGS+=("--dry-run"); fi
           npx ts-node scripts/send-weekly-digest.ts "${ARGS[@]}"
+
+      # En repos públicos GitHub desactiva los cron tras 60 días sin actividad,
+      # sin que nada falle: así se apagó este el 16-11-2026. Reactivarlo en cada
+      # ejecución reinicia la cuenta. `always()`: un envío fallido no debe
+      # acabar además dejando el cron apagado.
+      - name: Mantener activo el cron
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/weekly-digest.yml/enable"
