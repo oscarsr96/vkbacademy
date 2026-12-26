@@ -349,8 +349,8 @@ describe('ChallengesService', () => {
       mockPrisma.user.updateMany.mockResolvedValue({ count: 0 });
       mockPrisma.user.findUnique.mockResolvedValue(null);
 
-      await expect(service.redeemItem('user1', 'Camiseta', 500)).rejects.toThrow(NotFoundException);
-      await expect(service.redeemItem('user1', 'Camiseta', 500)).rejects.toThrow(
+      await expect(service.redeemItem('user1', 'shirt')).rejects.toThrow(NotFoundException);
+      await expect(service.redeemItem('user1', 'shirt')).rejects.toThrow(
         'Usuario no encontrado',
       );
       expect(mockPrisma.redemption.create).not.toHaveBeenCalled();
@@ -360,7 +360,7 @@ describe('ChallengesService', () => {
       mockPrisma.user.updateMany.mockResolvedValue({ count: 0 });
       mockPrisma.user.findUnique.mockResolvedValue({ totalPoints: 50 });
 
-      const error = await service.redeemItem('user1', 'Camiseta', 500).catch((e: unknown) => e);
+      const error = await service.redeemItem('user1', 'shirt').catch((e: unknown) => e);
 
       expect(error).toBeInstanceOf(BadRequestException);
       expect((error as BadRequestException).getStatus()).toBe(400);
@@ -371,26 +371,26 @@ describe('ChallengesService', () => {
       mockPrisma.user.updateMany.mockResolvedValue({ count: 1 });
       mockPrisma.user.findUniqueOrThrow.mockResolvedValue({ totalPoints: 800 });
 
-      const result = await service.redeemItem('user1', 'Balón firmado', 200);
+      const result = await service.redeemItem('user1', 'bottle');
 
       expect(mockPrisma.$transaction).toHaveBeenCalledTimes(1);
       expect(result.remainingPoints).toBe(800);
       expect(result.pointsSpent).toBe(200);
-      expect(result.message).toContain('Balón firmado');
+      expect(result.message).toContain('Botella termo');
     });
 
     it('descuenta con la condición de saldo en el WHERE y crea el Redemption', async () => {
       mockPrisma.user.updateMany.mockResolvedValue({ count: 1 });
       mockPrisma.user.findUniqueOrThrow.mockResolvedValue({ totalPoints: 150 });
 
-      await service.redeemItem('user1', 'Gorra', 350, 'academy1');
+      await service.redeemItem('user1', 'cap', 'academy1');
 
       expect(mockPrisma.user.updateMany).toHaveBeenCalledWith({
         where: { id: 'user1', totalPoints: { gte: 350 } },
         data: { totalPoints: { decrement: 350 } },
       });
       expect(mockPrisma.redemption.create).toHaveBeenCalledWith({
-        data: { userId: 'user1', itemName: 'Gorra', cost: 350, academyId: 'academy1' },
+        data: { userId: 'user1', itemName: 'Gorra oficial VKB', cost: 350, academyId: 'academy1' },
       });
     });
 
@@ -400,17 +400,22 @@ describe('ChallengesService', () => {
       mockPrisma.user.updateMany.mockResolvedValue({ count: 0 });
       mockPrisma.user.findUnique.mockResolvedValue({ totalPoints: 0 });
 
-      await expect(service.redeemItem('user1', 'Balón firmado', 1000)).rejects.toThrow(
+      await expect(service.redeemItem('user1', 'ball')).rejects.toThrow(
         BadRequestException,
       );
       expect(mockPrisma.redemption.create).not.toHaveBeenCalled();
+    });
+
+    it('no toca los puntos si el artículo no existe', async () => {
+      await expect(service.redeemItem('user1', 'coche')).rejects.toThrow(BadRequestException);
+      expect(mockPrisma.user.updateMany).not.toHaveBeenCalled();
     });
 
     it('el error de puntos incluye el mensaje con los puntos actuales y necesarios', async () => {
       mockPrisma.user.updateMany.mockResolvedValue({ count: 0 });
       mockPrisma.user.findUnique.mockResolvedValue({ totalPoints: 100 });
 
-      await expect(service.redeemItem('user1', 'Botella', 200)).rejects.toThrow(/100/);
+      await expect(service.redeemItem('user1', 'bottle')).rejects.toThrow(/100/);
     });
   });
 

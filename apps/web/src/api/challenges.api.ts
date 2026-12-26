@@ -113,6 +113,6 @@ export const challengesApi = {
   getMyRedemptions: () =>
     api.get<MyRedemptions>('/challenges/redemptions').then((r) => r.data),
 
-  redeemItem: (itemName: string, cost: number) =>
-    api.post<RedeemResult>('/challenges/redeem', { itemName, cost }).then((r) => r.data),
+  redeemItem: (itemId: string) =>
+    api.post<RedeemResult>('/challenges/redeem', { itemId }).then((r) => r.data),
 };

@@ -92,8 +92,7 @@ describe('Challenges — /challenges', () => {
     it('devuelve 400 si el alumno no tiene suficientes puntos', async () => {
       // El student recién registrado tiene 0 puntos
       const res = await authPost('/challenges/redeem', studentToken, {
-        itemName: 'Balón firmado por el equipo',
-        cost: 1000,
+        itemId: 'ball',
       });
 
       expect(res.status).toBe(400);
@@ -114,13 +113,12 @@ describe('Challenges — /challenges', () => {
       });
 
       const res = await authPost('/challenges/redeem', studentToken, {
-        itemName: 'Camiseta oficial del club',
-        cost: 500,
+        itemId: 'shirt',
       });
 
       expect(res.status).toBe(201);
-      expect(res.body).toHaveProperty('id');
-      expect(res.body.itemName).toBe('Camiseta oficial del club');
+      expect(res.body.pointsSpent).toBe(500);
+      expect(res.body.remainingPoints).toBe(0);
 
       // Verificar que los puntos se descontaron
       const updatedStudent = await prisma.user.findUnique({
@@ -129,10 +127,10 @@ describe('Challenges — /challenges', () => {
       expect(updatedStudent!.totalPoints).toBe(0);
     });
 
-    it('devuelve 400 si el coste es cero (mínimo es 1)', async () => {
+    it('devuelve 400 si el cliente intenta poner el precio', async () => {
       const res = await authPost('/challenges/redeem', studentToken, {
-        itemName: 'Pack de stickers VKB',
-        cost: 0,
+        itemId: 'stickers',
+        cost: 1,
       });
 
       expect(res.status).toBe(400);
@@ -140,8 +138,7 @@ describe('Challenges — /challenges', () => {
 
     it('devuelve 400 si faltan campos requeridos', async () => {
       const res = await authPost('/challenges/redeem', studentToken, {
-        itemName: 'Pack de stickers VKB',
-        // falta cost
+        // falta itemId
       });
 
       expect(res.status).toBe(400);

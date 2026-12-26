@@ -1,64 +1,12 @@
 import { useState } from 'react';
+import { MERCH_CATALOG, type MerchItem } from '@vkbacademy/shared';
 import { useChallengeSummary, useMyRedemptions, useRedeemItem } from '../hooks/useChallenges';
 import { usePageZone } from '../hooks/usePageZone';
 import type { RedemptionEntry } from '../api/challenges.api';
+import { getApiErrorMessage } from '../utils/errorMessage';
 import { launchConfetti } from '../utils/confetti';
 import Icon from '../components/ui/Icon';
 import ScoreValue from '../components/ui/ScoreValue';
-
-// ─── Artículos de merchandising ───────────────────────────────────────────────
-
-interface MerchItem {
-  id: string;
-  icon: string;
-  name: string;
-  description: string;
-  cost: number;
-  color: string;
-}
-
-const MERCH_ITEMS: MerchItem[] = [
-  {
-    id: 'stickers',
-    icon: 'sticker',
-    name: 'Pack de stickers VKB',
-    description: 'Set de 10 pegatinas exclusivas del club con los logos y jugadores.',
-    cost: 100,
-    color: '#10b981',
-  },
-  {
-    id: 'bottle',
-    icon: 'bottle',
-    name: 'Botella termo del club',
-    description: 'Botella de acero inoxidable con el escudo de Vallekas Basket. 500 ml.',
-    cost: 200,
-    color: '#13aff0',
-  },
-  {
-    id: 'cap',
-    icon: 'cap',
-    name: 'Gorra oficial VKB',
-    description: 'Gorra snapback con bordado del logo. Talla única ajustable.',
-    cost: 350,
-    color: '#ffd24d',
-  },
-  {
-    id: 'shirt',
-    icon: 'shirt',
-    name: 'Camiseta oficial del club',
-    description: 'Camiseta de entrenamiento con tu nombre y el número que elijas.',
-    cost: 500,
-    color: '#f5911e',
-  },
-  {
-    id: 'ball',
-    icon: 'basketball',
-    name: 'Balón firmado por el equipo',
-    description: 'Balón de baloncesto oficial firmado por todos los jugadores de la plantilla.',
-    cost: 1000,
-    color: '#cb2027',
-  },
-];
 
 // ─── Subcomponentes ───────────────────────────────────────────────────────────
 
@@ -264,11 +212,19 @@ interface ConfirmModalProps {
   item: MerchItem;
   userPoints: number;
   isPending: boolean;
+  error: string | null;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-function ConfirmModal({ item, userPoints, isPending, onConfirm, onCancel }: ConfirmModalProps) {
+function ConfirmModal({
+  item,
+  userPoints,
+  isPending,
+  error,
+  onConfirm,
+  onCancel,
+}: ConfirmModalProps) {
   return (
     <div
       style={{
@@ -364,6 +320,12 @@ function ConfirmModal({ item, userPoints, isPending, onConfirm, onCancel }: Conf
           Un responsable del club se pondrá en contacto contigo para entregarte el artículo.
         </p>
 
+        {error && (
+          <div role="alert" className="alert alert-error" style={{ marginBottom: 20 }}>
+            {error}
+          </div>
+        )}
+
         <div style={{ display: 'flex', gap: 12, justifyContent: 'center' }}>
           <button
             className="btn btn-dark"
@@ -447,7 +409,7 @@ export default function ShopPage() {
   const handleConfirmRedeem = () => {
     if (!confirmItem) return;
     redeemMutation.mutate(
-      { itemName: confirmItem.name, cost: confirmItem.cost },
+      confirmItem.id,
       {
         onSuccess: (result) => {
           setConfirmItem(null);
@@ -512,7 +474,7 @@ export default function ShopPage() {
           gap: 16,
         }}
       >
-        {MERCH_ITEMS.map((item) => (
+        {MERCH_CATALOG.map((item) => (
           <MerchCard key={item.id} item={item} userPoints={totalPoints} onRedeem={setConfirmItem} />
         ))}
       </div>
@@ -542,8 +504,17 @@ export default function ShopPage() {
           item={confirmItem}
           userPoints={totalPoints}
           isPending={redeemMutation.isPending}
+          error={
+            redeemMutation.error
+              ? getApiErrorMessage(redeemMutation.error, 'No se pudo completar el canje.')
+              : null
+          }
           onConfirm={handleConfirmRedeem}
-          onCancel={() => setConfirmItem(null)}
+          onCancel={() => {
+            setConfirmItem(null);
+            // Si no, el error de este canje saldría al abrir el siguiente
+            redeemMutation.reset();
+          }}
         />
       )}
 

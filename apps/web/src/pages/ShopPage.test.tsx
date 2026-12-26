@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -7,10 +8,11 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 
 const mockSummary = vi.fn();
 const mockRedemptions = vi.fn();
+const mockRedeem = vi.fn();
 vi.mock('../hooks/useChallenges', () => ({
   useChallengeSummary: () => mockSummary(),
   useMyRedemptions: () => mockRedemptions(),
-  useRedeemItem: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useRedeemItem: () => mockRedeem(),
 }));
 
 vi.mock('../hooks/usePageZone', () => ({ usePageZone: () => undefined }));
@@ -33,6 +35,7 @@ function renderPage() {
 describe('ShopPage — artículos que aún no se pueden canjear', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mockRedeem.mockReturnValue({ mutate: vi.fn(), reset: vi.fn(), isPending: false, error: null });
     mockRedemptions.mockReturnValue({ data: { redemptions: [], totalSpent: 0 } });
   });
 
@@ -80,6 +83,7 @@ describe('ShopPage — histórico de canjes', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockRedeem.mockReturnValue({ mutate: vi.fn(), reset: vi.fn(), isPending: false, error: null });
     mockSummary.mockReturnValue({ data: { totalPoints: 60 } });
   });
 
@@ -134,5 +138,37 @@ describe('ShopPage — histórico de canjes', () => {
 
     expect(screen.getByText(/Aún no has canjeado nada/)).toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  });
+});
+
+describe('ShopPage — canjear', () => {
+  const mutate = vi.fn();
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockSummary.mockReturnValue({ data: { totalPoints: 100 } });
+    mockRedemptions.mockReturnValue({ data: { redemptions: [], totalSpent: 0 } });
+    mockRedeem.mockReturnValue({ mutate, reset: vi.fn(), isPending: false, error: null });
+  });
+
+  it('manda solo el artículo, sin precio', async () => {
+    renderPage();
+    await userEvent.click(screen.getByRole('button', { name: 'Canjear' }));
+    await userEvent.click(screen.getByRole('button', { name: /Confirmar/ }));
+
+    expect(mutate.mock.calls[0][0]).toBe('stickers');
+  });
+
+  it('si falla, enseña el motivo dentro del modal', async () => {
+    mockRedeem.mockReturnValue({
+      mutate,
+      reset: vi.fn(),
+      isPending: false,
+      error: { response: { data: { message: 'Puntos insuficientes. Tienes 40 pts' } } },
+    });
+    renderPage();
+    await userEvent.click(screen.getByRole('button', { name: 'Canjear' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Puntos insuficientes');
   });
 });
