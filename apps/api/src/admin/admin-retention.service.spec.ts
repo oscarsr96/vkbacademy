@@ -35,7 +35,7 @@ describe('AdminRetentionService', () => {
   });
 
   it('limita la ventana a las semanas pedidas', async () => {
-    await service.getRetention(4);
+    await service.getRetention(null, 4);
 
     const args = mockPrisma.user.findMany.mock.calls[0][0];
     const desde = args.where.createdAt.gte as Date;

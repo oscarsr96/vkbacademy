@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { adminApi, type AdminCertificate, type AdminCertificateType } from '../../api/admin.api';
+import AcademyFilter from '../../components/AcademyFilter';
+import { useAcademyFilterStore } from '../../store/academy-filter.store';
 
 const TYPE_LABELS: Record<AdminCertificateType, string> = {
   MODULE_COMPLETION: 'Módulo completado',
@@ -22,10 +24,11 @@ const ALL_TYPES = Object.keys(TYPE_LABELS) as AdminCertificateType[];
 
 export default function AdminCertificatesPage() {
   const [search, setSearch] = useState('');
+  const selectedAcademyId = useAcademyFilterStore((s) => s.selectedAcademyId);
   const [filterType, setFilterType] = useState<AdminCertificateType | ''>('');
 
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['admin', 'certificates'],
+    queryKey: ['admin', 'certificates', 'all', selectedAcademyId],
     // Límite alto: la página filtra en cliente, como la de Canjes
     queryFn: () => adminApi.listCertificates({ limit: 1000 }),
   });
@@ -58,6 +61,8 @@ export default function AdminCertificatesPage() {
           {total} certificado{total !== 1 ? 's' : ''} emitido{total !== 1 ? 's' : ''}
         </p>
       </div>
+
+      <AcademyFilter />
 
       {/* KPIs por tipo */}
       <div style={S.kpis}>

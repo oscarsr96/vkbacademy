@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { CertificateType } from '@prisma/client';
+import { byUserAcademy } from '../admin/academy-filter';
 import { PrismaService } from '../prisma/prisma.service';
 import type { Certificate as CertificateDto } from '@vkbacademy/shared';
 
@@ -376,13 +377,16 @@ export class CertificatesService {
 
   // ─── Todos los certificados (admin) ──────────────────────────────────────
 
-  async getAllCertificates(params?: { page?: number; limit?: number }) {
+  async getAllCertificates(params?: { page?: number; limit?: number; academyId?: string | null }) {
     const page = params?.page ?? 1;
     const limit = params?.limit ?? 10;
     const skip = (page - 1) * limit;
 
+    const where = byUserAcademy(params?.academyId);
+
     const [certs, total, byTypeRaw] = await Promise.all([
       this.prisma.certificate.findMany({
+        where,
         skip,
         take: limit,
         include: {
@@ -399,8 +403,8 @@ export class CertificatesService {
         },
         orderBy: { issuedAt: 'desc' },
       }),
-      this.prisma.certificate.count(),
-      this.prisma.certificate.groupBy({ by: ['type'], _count: { _all: true } }),
+      this.prisma.certificate.count({ where }),
+      this.prisma.certificate.groupBy({ by: ['type'], where, _count: { _all: true } }),
     ]);
 
     const byType = Object.fromEntries(

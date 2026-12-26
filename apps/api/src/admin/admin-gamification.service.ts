@@ -52,8 +52,10 @@ export class AdminGamificationService {
     };
   }
 
-  async markRedemptionDelivered(id: string) {
-    const redemption = await this.prisma.redemption.findUnique({ where: { id } });
+  async markRedemptionDelivered(id: string, academyId?: string | null) {
+    const redemption = await this.prisma.redemption.findFirst({
+      where: { id, ...(academyId ? { academyId } : {}) },
+    });
     if (!redemption) throw new NotFoundException('Canje no encontrado');
     return this.prisma.redemption.update({
       where: { id },

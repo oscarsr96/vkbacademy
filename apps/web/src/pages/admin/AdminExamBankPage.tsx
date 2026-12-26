@@ -3,6 +3,7 @@ import { useSearchParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { adminApi } from '../../api/admin.api';
 import type { AdminExamQuestion } from '../../api/exams.api';
+import { useAcademyFilterStore } from '../../store/academy-filter.store';
 import { QuestionType } from '@vkbacademy/shared';
 import type { AnswerPayload } from '../../api/admin.api';
 
@@ -34,6 +35,7 @@ function emptyForm(): QuestionForm {
 
 function useExamBank(courseId?: string, moduleId?: string) {
   const qc = useQueryClient();
+  const selectedAcademyId = useAcademyFilterStore((s) => s.selectedAcademyId);
   const key = ['admin', 'exam-questions', courseId ?? moduleId];
 
   const questions = useQuery({
@@ -43,7 +45,7 @@ function useExamBank(courseId?: string, moduleId?: string) {
   });
 
   const attempts = useQuery({
-    queryKey: ['admin', 'exam-attempts', courseId ?? moduleId],
+    queryKey: ['admin', 'exam-attempts', courseId ?? moduleId, selectedAcademyId],
     // Límite alto: la pestaña de historial muestra el listado completo
     queryFn: () => adminApi.listExamAttempts({ courseId, moduleId, limit: 1000 }),
     enabled: !!(courseId || moduleId),

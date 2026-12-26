@@ -11,6 +11,7 @@ import {
 import { Role } from '@prisma/client';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { OwnAcademyGuard } from '../auth/guards/academy-scope.guards';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { AcademiesService } from './academies.service';
 import { CreateAcademyDto, UpdateAcademyDto, AddMemberDto } from './dto/create-academy.dto';
@@ -73,21 +74,23 @@ export class AcademiesController {
   }
 
   @Get(':id/members')
-  @UseGuards(JwtAuthGuard, RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard, OwnAcademyGuard)
   @Roles(Role.ADMIN, Role.SUPER_ADMIN)
   getMembers(@Param('id') id: string) {
     return this.academiesService.getMembers(id);
   }
 
+  // Solo SUPER_ADMIN: un ADMIN que pudiera añadir a cualquiera por id se traería a
+  // su academia al alumno de otra, y con eso ganaría permisos sobre su cuenta.
   @Post(':id/members')
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles(Role.ADMIN, Role.SUPER_ADMIN)
+  @Roles(Role.SUPER_ADMIN)
   addMember(@Param('id') id: string, @Body() dto: AddMemberDto) {
     return this.academiesService.addMember(id, dto.userId);
   }
 
   @Delete(':id/members/:userId')
-  @UseGuards(JwtAuthGuard, RolesGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard, OwnAcademyGuard)
   @Roles(Role.ADMIN, Role.SUPER_ADMIN)
   removeMember(@Param('id') id: string, @Param('userId') userId: string) {
     return this.academiesService.removeMember(id, userId);
