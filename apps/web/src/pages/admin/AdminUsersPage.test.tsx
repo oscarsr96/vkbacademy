@@ -31,6 +31,11 @@ vi.mock('../../store/academy-filter.store', () => ({
 
 vi.mock('../../components/AcademyFilter', () => ({ default: () => null }));
 
+const caller = vi.hoisted(() => ({ user: { id: 'yo', role: 'ADMIN' } }));
+vi.mock('../../store/auth.store', () => ({
+  useAuthStore: (selector: (s: typeof caller) => unknown) => selector(caller),
+}));
+
 import AdminUsersPage from './AdminUsersPage';
 
 // ── Fixtures ──
@@ -272,5 +277,33 @@ describe('AdminUsersPage — edición de un alumno', () => {
 
     const [, payload] = mockUpdateUser.mock.calls[0] as [string, Record<string, unknown>];
     expect(payload).toEqual({ schoolYearId: 'sy-1eso' });
+  });
+});
+
+describe('AdminUsersPage — frontera con SUPER_ADMIN (#128)', () => {
+  const jefe = { ...USERS[2], id: 'u9', name: 'Jefa', role: Role.SUPER_ADMIN };
+
+  beforeEach(() => {
+    caller.user = { id: 'yo', role: 'ADMIN' };
+    mockGetUsers.mockResolvedValue({ data: [USERS[0], jefe], total: 2 });
+  });
+
+  it('un admin no ve la opción Super Admin ni puede gestionar a uno', async () => {
+    renderPage();
+    const ana = await screen.findByLabelText('Rol de Ana');
+    expect(within(ana).queryByText('Super Admin')).toBeNull();
+
+    const select = screen.getByLabelText('Rol de Jefa');
+    expect(select).toBeDisabled();
+    expect(select).toHaveValue(Role.SUPER_ADMIN);
+    expect(within(select.closest('tr')!).queryByTitle('Restablecer contraseña')).toBeNull();
+  });
+
+  it('un super admin sí, pero no puede cambiarse su propio rol', async () => {
+    caller.user = { id: 'u9', role: 'SUPER_ADMIN' };
+    renderPage();
+    const ana = await screen.findByLabelText('Rol de Ana');
+    expect(within(ana).getByText('Super Admin')).toBeInTheDocument();
+    expect(screen.getByLabelText('Rol de Jefa')).toBeDisabled();
   });
 });

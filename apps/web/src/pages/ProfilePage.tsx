@@ -104,7 +104,7 @@ function ChangePasswordSection() {
   const [errorMsg, setErrorMsg] = useState('');
 
   const { mutate, isPending } = useMutation({
-    mutationFn: () => usersApi.updateProfile({ password: newPass }),
+    mutationFn: () => usersApi.updateProfile({ password: newPass, currentPassword: current }),
     onSuccess: () => {
       setStatus('success');
       setCurrent('');
@@ -121,8 +121,8 @@ function ChangePasswordSection() {
   function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setStatus('idle');
-    if (newPass.length < 6) {
-      setErrorMsg('La nueva contraseña debe tener al menos 6 caracteres');
+    if (newPass.length < 8) {
+      setErrorMsg('La nueva contraseña debe tener al menos 8 caracteres');
       setStatus('error');
       return;
     }
@@ -144,8 +144,10 @@ function ChangePasswordSection() {
       </div>
       <form onSubmit={handleSubmit} noValidate style={{ marginTop: 20 }}>
         <div className="field" style={{ marginBottom: 16 }}>
-          <label>Contraseña actual</label>
+          <label htmlFor="current-password">Contraseña actual</label>
           <input
+            id="current-password"
+            autoComplete="current-password"
             type="password"
             value={current}
             onChange={(e) => {
@@ -156,8 +158,10 @@ function ChangePasswordSection() {
           />
         </div>
         <div className="field" style={{ marginBottom: 16 }}>
-          <label>Nueva contraseña</label>
+          <label htmlFor="new-password">Nueva contraseña</label>
           <input
+            id="new-password"
+            autoComplete="new-password"
             type="password"
             value={newPass}
             onChange={(e) => {
@@ -168,8 +172,10 @@ function ChangePasswordSection() {
           />
         </div>
         <div className="field" style={{ marginBottom: 20 }}>
-          <label>Confirmar nueva contraseña</label>
+          <label htmlFor="confirm-password">Confirmar nueva contraseña</label>
           <input
+            id="confirm-password"
+            autoComplete="new-password"
             type="password"
             value={confirm}
             onChange={(e) => {
@@ -179,7 +185,7 @@ function ChangePasswordSection() {
             placeholder="••••••••"
           />
         </div>
-        <button type="submit" className="btn btn-primary" disabled={isPending || !newPass}>
+        <button type="submit" className="btn btn-primary" disabled={isPending || !current || !newPass}>
           {isPending ? 'Actualizando...' : 'Cambiar contraseña'}
         </button>
         {status === 'success' && (

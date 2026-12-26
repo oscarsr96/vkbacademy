@@ -63,6 +63,7 @@ describe('UsersService', () => {
     service = module.get<UsersService>(UsersService);
 
     jest.clearAllMocks();
+    (bcrypt.compare as jest.Mock).mockResolvedValue(true);
   });
 
   // -------------------------------------------------------------------------
@@ -169,7 +170,7 @@ describe('UsersService', () => {
       mockPrisma.user.update.mockResolvedValue(PROFILE_RESPONSE);
       (bcrypt.hash as jest.Mock).mockResolvedValue('$2b$10$hashed');
 
-      const dto: UpdateProfileDto = { password: 'nuevaPass123' };
+      const dto: UpdateProfileDto = { password: 'nuevaPass123', currentPassword: 'actual' };
       await service.updateProfile('user-1', dto);
 
       expect(bcrypt.hash).toHaveBeenCalledWith('nuevaPass123', 10);
@@ -180,13 +181,25 @@ describe('UsersService', () => {
       );
     });
 
+    it('rechaza el cambio si la contraseña actual no coincide (#128)', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(BASE_USER);
+      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+
+      await expect(
+        service.updateProfile('user-1', { password: 'nuevaPass123', currentPassword: 'mala' }),
+      ).rejects.toThrow(new BadRequestException('La contraseña actual no es correcta'));
+
+      expect(bcrypt.compare).toHaveBeenCalledWith('mala', BASE_USER.passwordHash);
+      expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    });
+
     it('no incluye passwordHash en la respuesta devuelta al cliente', async () => {
       mockPrisma.user.findUnique.mockResolvedValue(BASE_USER);
       // Simulamos que Prisma devuelve únicamente los campos del select (sin passwordHash)
       mockPrisma.user.update.mockResolvedValue(PROFILE_RESPONSE);
       (bcrypt.hash as jest.Mock).mockResolvedValue('$2b$10$hashed');
 
-      const dto: UpdateProfileDto = { password: 'nuevaPass123' };
+      const dto: UpdateProfileDto = { password: 'nuevaPass123', currentPassword: 'actual' };
       const result = await service.updateProfile('user-1', dto);
 
       expect(result).not.toHaveProperty('passwordHash');

@@ -13,6 +13,7 @@ import {
 import { Role } from '@prisma/client';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { SuperAdminBoundaryGuard } from '../auth/guards/super-admin-boundary.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { AdminUsersService } from './admin-users.service';
 import { AdminContentService } from './admin-content.service';
@@ -79,26 +80,31 @@ export class AdminController {
   }
 
   @Patch('users/:id/role')
+  @UseGuards(SuperAdminBoundaryGuard)
   updateRole(@Param('id') id: string, @Body() dto: UpdateRoleDto) {
     return this.adminUsersService.updateRole(id, dto.role);
   }
 
   @Post('users')
+  @UseGuards(SuperAdminBoundaryGuard)
   createUser(@Body() dto: CreateAdminUserDto, @CurrentAcademy() academyId: string | null) {
     return this.adminUsersService.createUser(dto, academyId);
   }
 
   @Patch('users/:id')
+  @UseGuards(SuperAdminBoundaryGuard)
   updateUser(@Param('id') id: string, @Body() dto: UpdateAdminUserDto) {
     return this.adminUsersService.updateUser(id, dto);
   }
 
   @Delete('users/:id')
+  @UseGuards(SuperAdminBoundaryGuard)
   deleteUser(@Param('id') id: string) {
     return this.adminUsersService.deleteUser(id);
   }
 
   @Patch('users/:id/password')
+  @UseGuards(SuperAdminBoundaryGuard)
   resetPassword(@Param('id') id: string, @Body() dto: ResetPasswordDto) {
     return this.adminUsersService.resetPassword(id, dto.password);
   }

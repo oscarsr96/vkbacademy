@@ -4,6 +4,8 @@ export interface UpdateProfilePayload {
   name?: string;
   email?: string;
   password?: string;
+  /** Obligatoria cuando se manda `password`. */
+  currentPassword?: string;
 }
 
 export const usersApi = {
