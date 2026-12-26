@@ -365,7 +365,7 @@ Seed crea academias `vallekas-basket` y `cb-oscar`.
 
 ```
 push main → tests → deploy PRE → smoke PRE
-         → (aprobación) → migrate PROD → deploy PROD → smoke PROD → promote
+         → (aprobación solo si hay migraciones) → migrate PROD → deploy PROD → smoke PROD
 ```
 
 **Infraestructura separada**:
@@ -378,7 +378,7 @@ push main → tests → deploy PRE → smoke PRE
 
 **Crítico**: PRE tiene BD propia — nunca compartir con PROD.
 
-**Jobs del workflow** (`.github/workflows/deploy-pipeline.yml`): `test` → `migrate-pre` → `deploy-pre` → `smoke-pre` → `migrate-prod` (gate) → `deploy-prod` (gate) → `smoke-prod` → `promote-prod` (gate).
+**Jobs del workflow** (`.github/workflows/deploy-pipeline.yml`): `test` → `migrate-pre` → `deploy-pre` → `smoke-pre` → `check-migrations-prod` → `approve-migrations-prod` (pausa solo con migraciones pendientes) → `migrate-prod` → `deploy-prod` → `smoke-prod`. Un cambio sin migraciones llega a PROD sin intervención.
 
 **Vercel no se despliega vía pipeline, ni en PRE ni en PROD** — la Git integration de cada proyecto detecta el push a main y despliega automáticamente. El pipeline solo verifica que responde.
 

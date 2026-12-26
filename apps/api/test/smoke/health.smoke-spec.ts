@@ -6,12 +6,19 @@
  *   SMOKE_API_URL  → URL base de la API (ej: https://vkbacademy-api-pre.onrender.com)
  *   SMOKE_WEB_URL  → URL base del frontend (ej: https://vkbacademy-pre.vercel.app)
  *
+ * Opcionales, para probar un login real:
+ *   SMOKE_LOGIN_IDENTIFIER / SMOKE_LOGIN_PASSWORD → cuenta de prueba del entorno
+ *   SMOKE_REQUIRE_LOGIN=true → falla si faltan, en vez de saltarse el test
+ *
  * Estos tests NO arrancan Nest ni la BD: hacen peticiones HTTP reales y
  * validan las respuestas. Deben ser rápidos (< 30s en total) y no mutar datos.
  */
 
 const API_URL = process.env.SMOKE_API_URL;
 const WEB_URL = process.env.SMOKE_WEB_URL;
+const LOGIN_IDENTIFIER = process.env.SMOKE_LOGIN_IDENTIFIER;
+const LOGIN_PASSWORD = process.env.SMOKE_LOGIN_PASSWORD;
+const TEST_LOGIN = Boolean(LOGIN_IDENTIFIER) || process.env.SMOKE_REQUIRE_LOGIN === 'true';
 
 // Helper: fetch con timeout para no colgar el pipeline si el servicio no responde
 async function fetchWithTimeout(
@@ -68,6 +75,34 @@ describe('Smoke — entorno desplegado', () => {
         }),
       });
       expect(res.status).toBe(401);
+    });
+
+    (TEST_LOGIN ? it : it.skip)('un alumno entra y puede leer su perfil y sus cursos', async () => {
+      if (!LOGIN_IDENTIFIER || !LOGIN_PASSWORD) {
+        throw new Error('Faltan SMOKE_LOGIN_IDENTIFIER o SMOKE_LOGIN_PASSWORD');
+      }
+      const login = await fetchWithTimeout(`${API_URL}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: LOGIN_IDENTIFIER, password: LOGIN_PASSWORD }),
+      });
+      expect(login.status).toBe(200);
+      const { accessToken, refreshToken } = (await login.json()) as {
+        accessToken: string;
+        refreshToken: string;
+      };
+
+      const headers = { Authorization: `Bearer ${accessToken}` };
+      for (const path of ['/users/me', '/courses']) {
+        const res = await fetchWithTimeout(`${API_URL}/api${path}`, { headers });
+        expect({ path, status: res.status }).toEqual({ path, status: 200 });
+      }
+
+      await fetchWithTimeout(`${API_URL}/api/auth/logout`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken }),
+      });
     });
 
     it('GET /api/academies/by-slug/vallekas-basket responde 200 (endpoint público)', async () => {

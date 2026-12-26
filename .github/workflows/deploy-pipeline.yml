@@ -3,28 +3,29 @@ name: Deploy pipeline (PRE → PROD)
 # Pipeline de despliegue progresivo:
 #
 #   push a main → tests → migrate PRE → deploy PRE → smoke PRE
-#       → (aprobación) → migrate PROD → deploy PROD → smoke PROD → promote
+#       → ¿migraciones pendientes en PROD? → migrate PROD → deploy PROD → smoke PROD
+#
+# Solo se pide aprobación si hay migraciones pendientes en PROD: el código se
+# arregla volviendo atrás, una migración que borra datos no.
 #
 # Entornos GitHub esperados (Settings → Environments):
-#   - pre          (sin approval)
-#   - prod-canary  (con required reviewers)
-#   - prod         (con required reviewers)
+#   - pre              (sin approval)
+#   - prod-canary      (sin approval; lleva los secretos de PROD)
+#   - prod-migrations  (con required reviewers; sin secretos, solo es la pausa)
 #
 # Secrets requeridos (repository-level):
 #   RENDER_API_KEY             → API key de cuenta Render
 #   RENDER_SERVICE_ID_PRE      → id del servicio API PRE en Render (srv-...)
 #   RENDER_SERVICE_ID_PROD     → id del servicio API PROD en Render (srv-...)
-#   VERCEL_TOKEN               → token de cuenta Vercel
-#   VERCEL_ORG_ID              → id de la organización Vercel
-#   VERCEL_PROJECT_ID_PRE      → id del proyecto web PRE en Vercel
-#   VERCEL_PROJECT_ID_PROD     → id del proyecto web PROD en Vercel
 #
-# Secrets por environment (pre / prod-canary / prod):
+# Secrets por environment (pre / prod-canary):
 #   DATABASE_URL               → connection string de la BD (Neon)
+#   SMOKE_LOGIN_PASSWORD       → contraseña de la cuenta de prueba (solo pre)
 #
 # Variables por environment:
 #   SMOKE_API_URL              → URL base de la API a probar
 #   SMOKE_WEB_URL              → URL base del frontend a probar
+#   SMOKE_LOGIN_IDENTIFIER     → usuario de la cuenta de prueba (solo pre)
 
 on:
   push:
@@ -240,12 +241,62 @@ jobs:
         env:
           SMOKE_API_URL: ${{ vars.SMOKE_API_URL }}
           SMOKE_WEB_URL: ${{ vars.SMOKE_WEB_URL }}
+          # Sin aprobación manual, este login es lo que impide que uno roto llegue
+          # a PROD: si faltan las credenciales el smoke falla, no se lo salta.
+          SMOKE_REQUIRE_LOGIN: 'true'
+          SMOKE_LOGIN_IDENTIFIER: ${{ vars.SMOKE_LOGIN_IDENTIFIER }}
+          SMOKE_LOGIN_PASSWORD: ${{ secrets.SMOKE_LOGIN_PASSWORD }}
         run: pnpm --filter @vkbacademy/api test:smoke
 
-  # ── 4a. Migraciones de BD en PROD ──────────────────────────────────────────
+  # ── 4. ¿Hay migraciones pendientes en PROD? ─────────────────────────────────
+  # Se le pregunta a la BD y no al diff del commit: si un pipeline anterior se
+  # canceló, sus migraciones siguen pendientes aunque este push no traiga ninguna.
+  check-migrations-prod:
+    name: Migraciones pendientes (PROD)
+    needs: smoke-pre
+    runs-on: ubuntu-latest
+    environment:
+      name: prod-canary
+    outputs:
+      pending: ${{ steps.status.outputs.pending }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.14.4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Consultar el estado de las migraciones
+        id: status
+        working-directory: apps/api
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: bash scripts/check-pending-migrations.sh | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
+
+  # Pausa solo si hay migraciones. El environment se elige al vuelo en vez de
+  # saltarse el job: un job saltado saltaría también todos los que dependen de él.
+  approve-migrations-prod:
+    name: Visto bueno a las migraciones
+    needs: check-migrations-prod
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ needs.check-migrations-prod.outputs.pending == 'false' && 'prod-canary' || 'prod-migrations' }}
+    steps:
+      - run: 'echo "Migraciones pendientes: ${{ needs.check-migrations-prod.outputs.pending }}"'
+
+  # ── 4a. Migraciones de PROD ─────────────────────────────────────────────────
   migrate-prod:
     name: Migraciones BD (PROD)
-    needs: smoke-pre
+    needs: approve-migrations-prod
     runs-on: ubuntu-latest
     environment:
       name: prod-canary
@@ -395,52 +446,3 @@ jobs:
           SMOKE_API_URL: ${{ vars.SMOKE_API_URL }}
           SMOKE_WEB_URL: ${{ vars.SMOKE_WEB_URL }}
         run: pnpm --filter @vkbacademy/api test:smoke
-
-  # ── 6. Promover a PROD 100% tráfico ─────────────────────────────────────────
-  promote-prod:
-    name: Promover a PROD (100%)
-    needs: smoke-prod
-    runs-on: ubuntu-latest
-    environment:
-      name: prod
-      url: ${{ vars.SMOKE_WEB_URL }}
-    steps:
-      - name: Confirmar promoción
-        run: |
-          echo "Smoke tests PROD superados. Render/Vercel ya sirven la versión nueva."
-          echo "Promoción confirmada."
-
-      # Este job espera detrás de una aprobación manual, y entre que pasan los
-      # smoke tests y alguien aprueba pueden pasar horas: Render Starter vuelve
-      # a dormir el servicio. Sin despertarlo primero, la verificación final se
-      # come el arranque en frío (30-60s) y da por malo un despliegue sano.
-      - name: Esperar a que la API PROD responda (puede haberse dormido)
-        env:
-          SMOKE_API_URL: ${{ vars.SMOKE_API_URL }}
-        run: |
-          for i in $(seq 1 20); do
-            if curl -fsS --max-time 10 "$SMOKE_API_URL/api/health" > /dev/null 2>&1; then
-              echo "API PROD lista en intento $i"
-              exit 0
-            fi
-            echo "Esperando API PROD... intento $i"
-            sleep 15
-          done
-          echo "API PROD no respondió tras 20 intentos (cold start de Render)"
-          exit 1
-
-      # Con el servicio ya caliente, esta comprobación es deliberadamente
-      # estricta: exige 3 respuestas sanas seguidas y falla al primer tropiezo.
-      - name: Verificación final post-promoción
-        env:
-          SMOKE_API_URL: ${{ vars.SMOKE_API_URL }}
-        run: |
-          for i in 1 2 3; do
-            if curl -fsS --max-time 30 "$SMOKE_API_URL/api/health" | grep -q '"status":"ok"'; then
-              echo "Health check PROD OK ($i/3)"
-              sleep 5
-            else
-              echo "Health check PROD FALLÓ en intento $i"
-              exit 1
-            fi
-          done
