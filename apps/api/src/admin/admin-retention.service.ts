@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { byUserAcademy } from './academy-filter';
 import { buildRetentionCohorts, RetentionCohort } from './retention';
 
 const DEFAULT_WEEKS = 8;
@@ -13,11 +14,14 @@ const DEFAULT_WEEKS = 8;
 export class AdminRetentionService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async getRetention(weeks = DEFAULT_WEEKS): Promise<{ cohorts: RetentionCohort[] }> {
+  async getRetention(
+    academyId?: string | null,
+    weeks = DEFAULT_WEEKS,
+  ): Promise<{ cohorts: RetentionCohort[] }> {
     const since = new Date(Date.now() - weeks * 7 * 86_400_000);
 
     const students = await this.prisma.user.findMany({
-      where: { role: Role.STUDENT, createdAt: { gte: since } },
+      where: { role: Role.STUDENT, createdAt: { gte: since }, ...byUserAcademy(academyId).user },
       select: { id: true, createdAt: true },
     });
     if (students.length === 0) return { cohorts: [] };

@@ -199,7 +199,7 @@ describe('Academies — /academies', () => {
       expect(res.status).toBe(403);
     });
 
-    it('ADMIN puede añadir un miembro a una academia', async () => {
+    it('SUPER_ADMIN puede añadir un miembro a una academia', async () => {
       // Crear un usuario sin academia para añadirlo
       const prisma = getPrisma();
       const newUser = await prisma.user.create({
@@ -211,7 +211,7 @@ describe('Academies — /academies', () => {
         },
       });
 
-      const res = await authPost(`/academies/${vkbAcademyId}/members`, adminToken, {
+      const res = await authPost(`/academies/${vkbAcademyId}/members`, superAdminToken, {
         userId: newUser.id,
       });
 

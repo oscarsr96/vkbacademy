@@ -190,9 +190,9 @@ GET    /academies/by-slug/:slug          → público (branding)
 GET    /academies                        [SUPER_ADMIN]
 POST   /academies                        [SUPER_ADMIN]
 PATCH  /academies/:id                    [SUPER_ADMIN]
-GET    /academies/:id/members            [ADMIN, SUPER_ADMIN]
-POST   /academies/:id/members            [ADMIN, SUPER_ADMIN]
-DELETE /academies/:id/members/:userId    [ADMIN, SUPER_ADMIN]
+GET    /academies/:id/members            [ADMIN (solo la suya), SUPER_ADMIN]
+POST   /academies/:id/members            [SUPER_ADMIN]
+DELETE /academies/:id/members/:userId    [ADMIN (solo la suya), SUPER_ADMIN]
 ```
 
 ### Admin (prefijo `/admin/*`)
@@ -356,6 +356,8 @@ BD compartida con columna discriminadora `academyId`. Los cursos son globales; a
 > `BillingConfig` está **dormida**: se conserva en el schema (decisión D5) pero desde la poda de facturación ningún código en `apps/api/src`, `apps/web/src` ni `packages/shared/src` la lee ni la escribe.
 
 Resolución: JWT → payload con `academyId` → `AcademyGuard` lo adjunta a `request.academyId` → decorador `@CurrentAcademy()`.
+
+**Aislamiento**: un ADMIN solo ve y toca a los miembros de su academia. Todo endpoint de `/admin` que reciba el id de un usuario lleva `SameAcademyUserGuard`, y todo listado filtra por academia (`byUserAcademy`). Un ADMIN sin academia recibe 403. El contenido (cursos, retos, banco de examen) es global y lo edita cualquier ADMIN.
 
 Seed crea academias `vallekas-basket` y `cb-oscar`.
 

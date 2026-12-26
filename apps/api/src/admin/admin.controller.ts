@@ -46,10 +46,11 @@ import { ImportCourseDto } from './dto/import-course.dto';
 import { ImportExamQuestionsDto } from './dto/import-exam-questions.dto';
 import { CertificatesService } from '../certificates/certificates.service';
 import { AcademyGuard } from '../auth/guards/academy.guard';
+import { RequireAcademyGuard, SameAcademyUserGuard } from '../auth/guards/academy-scope.guards';
 import { CurrentAcademy } from '../auth/decorators/current-academy.decorator';
 
 @Controller('admin')
-@UseGuards(JwtAuthGuard, RolesGuard, AcademyGuard)
+@UseGuards(JwtAuthGuard, RolesGuard, AcademyGuard, RequireAcademyGuard)
 @Roles(Role.ADMIN)
 export class AdminController {
   constructor(
@@ -80,7 +81,7 @@ export class AdminController {
   }
 
   @Patch('users/:id/role')
-  @UseGuards(SuperAdminBoundaryGuard)
+  @UseGuards(SuperAdminBoundaryGuard, SameAcademyUserGuard)
   updateRole(@Param('id') id: string, @Body() dto: UpdateRoleDto) {
     return this.adminUsersService.updateRole(id, dto.role);
   }
@@ -92,19 +93,19 @@ export class AdminController {
   }
 
   @Patch('users/:id')
-  @UseGuards(SuperAdminBoundaryGuard)
+  @UseGuards(SuperAdminBoundaryGuard, SameAcademyUserGuard)
   updateUser(@Param('id') id: string, @Body() dto: UpdateAdminUserDto) {
     return this.adminUsersService.updateUser(id, dto);
   }
 
   @Delete('users/:id')
-  @UseGuards(SuperAdminBoundaryGuard)
+  @UseGuards(SuperAdminBoundaryGuard, SameAcademyUserGuard)
   deleteUser(@Param('id') id: string) {
     return this.adminUsersService.deleteUser(id);
   }
 
   @Patch('users/:id/password')
-  @UseGuards(SuperAdminBoundaryGuard)
+  @UseGuards(SuperAdminBoundaryGuard, SameAcademyUserGuard)
   resetPassword(@Param('id') id: string, @Body() dto: ResetPasswordDto) {
     return this.adminUsersService.resetPassword(id, dto.password);
   }
@@ -112,33 +113,36 @@ export class AdminController {
   // ─── Matrículas manuales ──────────────────────────────────────────────────
 
   @Get('users/:id/enrollments')
+  @UseGuards(SameAcademyUserGuard)
   getEnrollments(@Param('id') id: string) {
     return this.adminUsersService.getEnrollments(id);
   }
 
   @Post('users/:id/enrollments')
+  @UseGuards(SameAcademyUserGuard)
   enroll(@Param('id') id: string, @Body() dto: EnrollUserDto) {
     return this.adminUsersService.enroll(id, dto.courseId);
   }
 
   @Delete('users/:id/enrollments/:courseId')
+  @UseGuards(SameAcademyUserGuard)
   unenroll(@Param('id') id: string, @Param('courseId') courseId: string) {
     return this.adminUsersService.unenroll(id, courseId);
   }
 
   @Get('metrics')
-  getMetrics() {
-    return this.adminAnalyticsService.getMetrics();
+  getMetrics(@CurrentAcademy() academyId: string | null) {
+    return this.adminAnalyticsService.getMetrics(academyId);
   }
 
   @Get('analytics')
-  getAnalytics(@Query() query: AnalyticsQueryDto) {
-    return this.adminAnalyticsService.getAnalytics(query);
+  getAnalytics(@CurrentAcademy() academyId: string | null, @Query() query: AnalyticsQueryDto) {
+    return this.adminAnalyticsService.getAnalytics(query, academyId);
   }
 
   @Get('analytics/retention')
-  getRetention() {
-    return this.adminRetentionService.getRetention();
+  getRetention(@CurrentAcademy() academyId: string | null) {
+    return this.adminRetentionService.getRetention(academyId);
   }
 
   @Get('courses')
@@ -286,8 +290,11 @@ export class AdminController {
   }
 
   @Patch('redemptions/:id/deliver')
-  markRedemptionDelivered(@Param('id') id: string) {
-    return this.adminGamificationService.markRedemptionDelivered(id);
+  markRedemptionDelivered(
+    @Param('id') id: string,
+    @CurrentAcademy() academyId: string | null,
+  ) {
+    return this.adminGamificationService.markRedemptionDelivered(id, academyId);
   }
 
   // ─── Retos ────────────────────────────────────────────────────────────────
@@ -361,6 +368,7 @@ export class AdminController {
 
   @Get('exam-attempts')
   getExamAttempts(
+    @CurrentAcademy() academyId: string | null,
     @Query('courseId') courseId?: string,
     @Query('moduleId') moduleId?: string,
     @Query('page') page = '1',
@@ -369,20 +377,27 @@ export class AdminController {
     return this.adminExamsService.getExamAttempts(courseId, moduleId, {
       page: parseInt(page, 10),
       limit: parseInt(limit, 10),
+      academyId,
     });
   }
 
   // ─── Certificados ─────────────────────────────────────────────────────────
 
   @Get('certificates')
-  getAllCertificates(@Query('page') page = '1', @Query('limit') limit = '10') {
+  getAllCertificates(
+    @CurrentAcademy() academyId: string | null,
+    @Query('page') page = '1',
+    @Query('limit') limit = '10',
+  ) {
     return this.certificatesService.getAllCertificates({
+      academyId,
       page: parseInt(page, 10),
       limit: parseInt(limit, 10),
     });
   }
 
   @Post('certificates')
+  @UseGuards(SameAcademyUserGuard)
   issueCertificate(@Body() dto: IssueCertificateDto) {
     return this.certificatesService.issueManual(dto);
   }

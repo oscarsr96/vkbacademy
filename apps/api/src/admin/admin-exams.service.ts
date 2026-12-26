@@ -2,6 +2,7 @@ import { Injectable, NotFoundException, BadRequestException } from '@nestjs/comm
 import { QuestionType } from '@prisma/client';
 import { ImportExamQuestionsDto } from './dto/import-exam-questions.dto';
 import { PrismaService } from '../prisma/prisma.service';
+import { byUserAcademy } from './academy-filter';
 import { CreateExamQuestionDto, UpdateExamQuestionDto } from './dto/create-exam-question.dto';
 
 @Injectable()
@@ -91,12 +92,15 @@ export class AdminExamsService {
   async getExamAttempts(
     courseId?: string,
     moduleId?: string,
-    params?: { page?: number; limit?: number },
+    params?: { page?: number; limit?: number; academyId?: string | null },
   ) {
     const page = params?.page ?? 1;
     const limit = params?.limit ?? 20;
     const skip = (page - 1) * limit;
-    const where = courseId ? { courseId } : moduleId ? { moduleId } : {};
+    const where = {
+      ...(courseId ? { courseId } : moduleId ? { moduleId } : {}),
+      ...byUserAcademy(params?.academyId),
+    };
 
     const [items, total] = await Promise.all([
       this.prisma.examAttempt.findMany({

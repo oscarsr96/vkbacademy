@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { byUserAcademy } from './academy-filter';
 import { AnalyticsQueryDto } from './dto/analytics-query.dto';
 
 @Injectable()
@@ -9,7 +10,8 @@ export class AdminAnalyticsService {
 
   // ─── Analytics avanzado ───────────────────────────────────────────────────
 
-  async getAnalytics(query: AnalyticsQueryDto) {
+  async getAnalytics(query: AnalyticsQueryDto, academyId?: string | null) {
+    const ofAcademy = byUserAcademy(academyId);
     const { courseId, schoolYearId, granularity = 'day' } = query;
 
     // ── Rango de fechas ────────────────────────────────────────────────────
@@ -74,23 +76,27 @@ export class AdminAnalyticsService {
       completed: true,
       completedAt: { gte: dateFrom, lte: dateTo },
       ...progressLessonFilter,
+      ...ofAcademy,
     };
 
     const quizWhere = {
       completedAt: { gte: dateFrom, lte: dateTo },
       ...quizLessonFilter,
+      ...ofAcademy,
     };
 
     const enrollmentWhere = {
       createdAt: { gte: dateFrom, lte: dateTo },
       ...(courseId ? { courseId } : {}),
       ...(schoolYearId && !courseId ? { course: { schoolYearId } } : {}),
+      ...ofAcademy,
     };
 
     const userWhere = {
       createdAt: { gte: dateFrom, lte: dateTo },
       role: Role.STUDENT,
       ...(schoolYearId ? { schoolYearId } : {}),
+      ...ofAcademy.user,
     };
 
     // ── Consultas principales ──────────────────────────────────────────────
@@ -205,7 +211,7 @@ export class AdminAnalyticsService {
     riskCutoff.setDate(now.getDate() - 14);
 
     const allStudents = await this.prisma.user.findMany({
-      where: { role: Role.STUDENT },
+      where: { role: Role.STUDENT, ...ofAcademy.user },
       select: { id: true, name: true, email: true },
     });
 
@@ -213,11 +219,12 @@ export class AdminAnalyticsService {
       this.prisma.userProgress.groupBy({
         by: ['userId'],
         _max: { completedAt: true },
-        where: { completed: true },
+        where: { completed: true, ...ofAcademy },
       }),
       this.prisma.quizAttempt.groupBy({
         by: ['userId'],
         _max: { completedAt: true },
+        where: ofAcademy,
       }),
     ]);
 
@@ -269,11 +276,7 @@ export class AdminAnalyticsService {
     // ── Lecciones con menor tasa de completado ─────────────────────────────────
     const lowCompletionGroups = await this.prisma.userProgress.groupBy({
       by: ['lessonId'],
-      where: {
-        completed: true,
-        completedAt: { gte: dateFrom, lte: dateTo },
-        ...progressLessonFilter,
-      },
+      where: progressWhere,
       _count: { userId: true },
       orderBy: { _count: { userId: 'asc' } },
       take: 5,
@@ -325,7 +328,9 @@ export class AdminAnalyticsService {
 
   // ─── Métricas ─────────────────────────────────────────────────────────────
 
-  async getMetrics() {
+  async getMetrics(academyId?: string | null) {
+    const ofAcademy = byUserAcademy(academyId);
+    const members = ofAcademy.user ?? {};
     const [
       totalUsers,
       totalStudents,
@@ -334,12 +339,12 @@ export class AdminAnalyticsService {
       totalEnrollments,
       totalQuizAttempts,
     ] = await Promise.all([
-      this.prisma.user.count(),
-      this.prisma.user.count({ where: { role: Role.STUDENT } }),
+      this.prisma.user.count({ where: members }),
+      this.prisma.user.count({ where: { role: Role.STUDENT, ...members } }),
       this.prisma.course.count(),
       this.prisma.course.count({ where: { published: true } }),
-      this.prisma.enrollment.count(),
-      this.prisma.quizAttempt.count(),
+      this.prisma.enrollment.count({ where: ofAcademy }),
+      this.prisma.quizAttempt.count({ where: ofAcademy }),
     ]);
 
     return {

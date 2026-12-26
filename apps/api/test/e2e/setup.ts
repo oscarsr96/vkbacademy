@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import * as request from 'supertest';
-import { ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerStorage } from '@nestjs/throttler';
 import { AppModule } from '../../src/app.module';
 import { PrismaService } from '../../src/prisma/prisma.service';
 
@@ -15,9 +15,17 @@ export async function createApp(): Promise<INestApplication> {
   const moduleFixture: TestingModule = await Test.createTestingModule({
     imports: [AppModule],
   })
-    // Desactivar rate limiting en tests E2E
-    .overrideModule(ThrottlerModule)
-    .useModule(ThrottlerModule.forRoot([{ ttl: 60000, limit: 100000 }]))
+    // Sin rate limiting: los límites por cuenta de /auth van en cada ruta, así que
+    // no basta con subir el global. Se anula el contador, que es común a todos.
+    .overrideProvider(ThrottlerStorage)
+    .useValue({
+      increment: async () => ({
+        totalHits: 1,
+        timeToExpire: 0,
+        isBlocked: false,
+        timeToBlockExpire: 0,
+      }),
+    })
     .compile();
 
   app = moduleFixture.createNestApplication();
