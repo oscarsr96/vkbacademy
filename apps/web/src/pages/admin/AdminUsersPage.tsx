@@ -9,6 +9,7 @@ import {
 import { Role } from '@vkbacademy/shared';
 import type { Course } from '@vkbacademy/shared';
 import AcademyFilter from '../../components/AcademyFilter';
+import { useAuthStore } from '../../store/auth.store';
 import { useAcademyFilterStore } from '../../store/academy-filter.store';
 
 const ROLE_LABELS: Record<Role, string> = {
@@ -24,6 +25,13 @@ const ROLE_COLORS: Record<Role, string> = {
 };
 
 const ALL_ROLES = Object.values(Role);
+
+/** Roles que puede otorgar quien está usando el panel. La API lo impone igual. */
+function assignableRoles(callerRole: Role | undefined): Role[] {
+  return callerRole === Role.SUPER_ADMIN
+    ? ALL_ROLES
+    : ALL_ROLES.filter((r) => r !== Role.SUPER_ADMIN);
+}
 
 // ---------------------------------------------------------------------------
 // Página principal
@@ -442,6 +450,10 @@ function UserRow({
   onResetPassword: () => void;
   isPending: boolean;
 }) {
+  const me = useAuthStore((st) => st.user);
+  // Un admin no gestiona a un super admin, y nadie se cambia el rol a sí mismo
+  const isLocked = user.role === Role.SUPER_ADMIN && me?.role !== Role.SUPER_ADMIN;
+  const roleOptions = isLocked ? [user.role] : assignableRoles(me?.role);
   const initials = user.name
     .split(' ')
     .map((n) => n[0])
@@ -497,10 +509,11 @@ function UserRow({
             color: ROLE_COLORS[user.role],
           }}
           value={user.role}
-          disabled={isPending}
+          aria-label={`Rol de ${user.name}`}
+          disabled={isPending || isLocked || user.id === me?.id}
           onChange={(e) => onRoleChange(user.id, e.target.value as Role)}
         >
-          {ALL_ROLES.map((r) => (
+          {roleOptions.map((r) => (
             <option key={r} value={r}>
               {ROLE_LABELS[r]}
             </option>
@@ -515,7 +528,7 @@ function UserRow({
       </td>
       <td style={{ color: 'var(--color-text-muted)', fontSize: '0.8rem' }}>{createdAt}</td>
       <td>
-        {isDeleting ? (
+        {isLocked ? null : isDeleting ? (
           <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
             <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>¿Seguro?</span>
             <button
@@ -588,6 +601,7 @@ function UserModal({
   onSubmit: (data: CreateUserPayload | UpdateUserPayload) => void;
   mode: 'create' | 'edit';
 }) {
+  const callerRole = useAuthStore((st) => st.user?.role);
   const [name, setName] = useState(initial?.name ?? '');
   const [email, setEmail] = useState(initial?.email ?? '');
   const [password, setPassword] = useState('');
@@ -663,7 +677,7 @@ function UserModal({
             <div className="field" style={{ marginBottom: '0.875rem' }}>
               <label htmlFor="user-role">Rol</label>
               <select id="user-role" value={role} onChange={(e) => setRole(e.target.value as Role)}>
-                {ALL_ROLES.map((r) => (
+                {assignableRoles(callerRole).map((r) => (
                   <option key={r} value={r}>
                     {ROLE_LABELS[r]}
                   </option>

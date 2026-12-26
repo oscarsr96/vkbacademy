@@ -40,7 +40,12 @@ export class UsersService {
     const data: Record<string, unknown> = {};
     if (dto.name) data.name = dto.name;
     if (dto.email) data.email = dto.email;
-    if (dto.password) data.passwordHash = await bcrypt.hash(dto.password, 10);
+    if (dto.password) {
+      const matches = await bcrypt.compare(dto.currentPassword ?? '', user.passwordHash);
+      // 400 y no 401: el cliente trata el 401 como sesión caducada
+      if (!matches) throw new BadRequestException('La contraseña actual no es correcta');
+      data.passwordHash = await bcrypt.hash(dto.password, 10);
+    }
 
     return this.prisma.user.update({
       where: { id: userId },
