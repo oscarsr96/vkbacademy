@@ -3,7 +3,8 @@ import type { TheoryModuleWithLessons } from './theory.types';
 // Dificultad de generación. Gobierna la generación de ejercicios y examen.
 export type StudyDifficulty = 'EASY' | 'MEDIUM' | 'HARD';
 
-// Ejercicio persistido en el plan (misma forma que genera ExercisesService).
+// Ejercicio tal y como lo recibe el alumno: SIN solución ni explicación, que solo
+// viajan en la respuesta de un intento (StudyExerciseAttemptResult).
 export type StudyExerciseType = 'SINGLE' | 'TRUE_FALSE' | 'OPEN';
 
 export interface StudyExercise {
@@ -11,6 +12,14 @@ export interface StudyExercise {
   statement: string;
   type: StudyExerciseType;
   options: string[];
+}
+
+export type StudyExerciseVerdict = 'correct' | 'partial' | 'incorrect';
+
+// Respuesta de POST /study-plans/:id/exercises/:exerciseId/attempt
+export interface StudyExerciseAttemptResult {
+  verdict: StudyExerciseVerdict;
+  feedback?: string;
   solution: string;
   explanation: string;
 }

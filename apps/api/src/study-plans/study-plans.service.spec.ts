@@ -425,6 +425,22 @@ describe('StudyPlansService', () => {
       await expect(service.getById('user-1', 'plan-1')).rejects.toThrow(ForbiddenException);
     });
 
+    it('no manda la solución ni la explicación de los ejercicios', async () => {
+      stubPlanForGetById();
+      const result = await service.getById('user-1', 'plan-1');
+
+      expect(result.exercises).toEqual([
+        {
+          id: 'legacy-plan-1-0',
+          topicLabel: 'Fracciones',
+          difficulty: 'EASY',
+          statement: 'x',
+          type: 'OPEN',
+          options: [],
+        },
+      ]);
+    });
+
     it('no llama a examAttempt.groupBy si el plan no tiene examBanks', async () => {
       stubPlanForGetById(); // examBanks: []
       const result = await service.getById('user-1', 'plan-1');
