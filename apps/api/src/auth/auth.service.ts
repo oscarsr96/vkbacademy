@@ -9,7 +9,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
-import { randomBytes } from 'crypto';
+import { randomBytes, randomUUID } from 'crypto';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -308,6 +308,9 @@ export class AuthService {
     const refreshToken = this.jwtService.sign(payload, {
       secret: refreshSecret,
       expiresIn: refreshExpiresIn,
+      // La fecha del JWT va en segundos: sin un id propio, dos sesiones de la misma
+      // cuenta en el mismo segundo darían el mismo token, que en BD es único.
+      jwtid: randomUUID(),
     });
 
     // Calcular expiración del refresh token

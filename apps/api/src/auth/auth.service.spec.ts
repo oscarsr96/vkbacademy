@@ -133,6 +133,21 @@ describe('AuthService', () => {
       ).rejects.toThrow('Credenciales incorrectas');
     });
 
+    // `RefreshToken.token` es único: dos tokens iguales eran un 500 en el segundo login
+    it('dos sesiones abiertas en el mismo segundo tienen refresh tokens distintos', async () => {
+      const realJwt = new JwtService({ secret: 'secreto-de-prueba' });
+      mockJwt.sign.mockImplementation((payload: object, options: object) => realJwt.sign(payload, options));
+      const clock = jest.spyOn(Date, 'now').mockReturnValue(1_800_000_000_000);
+      mockPrisma.user.findUnique.mockResolvedValue(fakeUser);
+
+      const dto = { identifier: fakeUser.email, password: 'password123' };
+      const first = await service.login(dto);
+      const second = await service.login(dto);
+      clock.mockRestore();
+
+      expect(first.refreshToken).not.toBe(second.refreshToken);
+    });
+
     it('devuelve accessToken, refreshToken y datos del usuario con credenciales válidas', async () => {
       mockPrisma.user.findUnique.mockResolvedValue(fakeUser);
       mockedBcrypt.compare.mockResolvedValue(true as never);
