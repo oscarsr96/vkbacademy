@@ -1,6 +1,7 @@
 import { TutorChatPayload, TutorMessageDto } from '@vkbacademy/shared';
 import { useAuthStore } from '../store/auth.store';
 import api from '../lib/axios';
+import { refreshSession } from '../lib/refresh-session';
 
 // ─── REST endpoints (axios) ───────────────────────────────────────────────────
 
@@ -19,8 +20,7 @@ export async function clearTutorHistory(): Promise<void> {
  * Siempre multipart, haya foto o no: un solo camino en el cliente. Los campos
  * vacíos no se mandan para que class-validator vea `undefined`, no `''`.
  */
-export function chatStream(payload: TutorChatPayload, image?: Blob): Promise<Response> {
-  const token = useAuthStore.getState().accessToken;
+export async function chatStream(payload: TutorChatPayload, image?: Blob): Promise<Response> {
   const baseUrl = import.meta.env.VITE_API_URL ?? '/api';
 
   const form = new FormData();
@@ -29,10 +29,18 @@ export function chatStream(payload: TutorChatPayload, image?: Blob): Promise<Res
   }
   if (image) form.append('image', image, 'foto.jpg');
 
-  return fetch(`${baseUrl}/tutor/chat`, {
-    method: 'POST',
-    // Sin Content-Type: el navegador pone multipart/form-data con su boundary.
-    headers: { Authorization: `Bearer ${token ?? ''}` },
-    body: form,
-  });
+  const send = (token: string | null) =>
+    fetch(`${baseUrl}/tutor/chat`, {
+      method: 'POST',
+      // Sin Content-Type: el navegador pone multipart/form-data con su boundary.
+      headers: { Authorization: `Bearer ${token ?? ''}` },
+      body: form,
+    });
+
+  const response = await send(useAuthStore.getState().accessToken);
+  if (response.status !== 401) return response;
+
+  // fetch no pasa por el interceptor de axios: la sesión caducada se renueva aquí
+  const renewed = await refreshSession().catch(() => null);
+  return renewed ? send(renewed) : response;
 }
