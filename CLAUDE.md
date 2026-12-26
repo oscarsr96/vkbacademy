@@ -380,7 +380,7 @@ push main → tests → deploy PRE → smoke PRE
 
 **Jobs del workflow** (`.github/workflows/deploy-pipeline.yml`): `test` → `migrate-pre` → `deploy-pre` → `smoke-pre` → `migrate-prod` (gate) → `deploy-prod` (gate) → `smoke-prod` → `promote-prod` (gate).
 
-**Vercel PROD no se despliega vía pipeline** — su Git integration detecta el push a main y despliega automáticamente. El pipeline solo verifica que responde. Para PRE sí usamos `vercel deploy --prod` por CLI.
+**Vercel no se despliega vía pipeline, ni en PRE ni en PROD** — la Git integration de cada proyecto detecta el push a main y despliega automáticamente. El pipeline solo verifica que responde.
 
 **Smoke tests** (`apps/api/test/smoke/`): peticiones HTTP con `fetch` nativo. No arrancan Nest ni tocan BD. Ejecutables localmente con `SMOKE_API_URL=... SMOKE_WEB_URL=... pnpm --filter @vkbacademy/api test:smoke`.
 
