@@ -6,8 +6,8 @@
 #
 # Uso: Actions → "Seed currículo" → Run workflow → elegir entorno y filtros opcionales.
 # Por defecto dryRun=true: no escribe nada en la BD hasta que se ponga a false a propósito.
-# El entorno "prod" usa el environment `prod-canary`, protegido por el mismo gate
-# de aprobación que las migraciones de PROD.
+# El entorno "prod" usa el environment `prod-canary`, que NO pide aprobación:
+# la protección es lanzarlo a mano y el dryRun por defecto.
 
 name: Seed currículo
 

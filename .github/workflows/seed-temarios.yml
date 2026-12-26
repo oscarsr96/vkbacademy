@@ -5,8 +5,8 @@
 # del pipeline. No borra ni modifica módulos existentes (upsert por título).
 #
 # Uso: Actions → "Seed temarios" → Run workflow → elegir entorno.
-# El entorno "prod" usa el environment `prod-canary`, protegido por el mismo
-# gate de aprobación que las migraciones de PROD.
+# El entorno "prod" usa el environment `prod-canary`, que NO pide aprobación:
+# al lanzarlo escribe directamente en PROD.
 
 name: Seed temarios
 
