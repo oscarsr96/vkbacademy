@@ -4,7 +4,7 @@ export interface UpdateProfilePayload {
   name?: string;
   email?: string;
   password?: string;
-  /** Obligatoria cuando se manda `password`. */
+  /** Obligatoria para cambiar `password` o `email`. */
   currentPassword?: string;
 }
 

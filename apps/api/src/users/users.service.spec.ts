@@ -123,7 +123,7 @@ describe('UsersService', () => {
       // Segunda llamada: el nuevo email ya existe en BD
       mockPrisma.user.findUnique.mockResolvedValueOnce({ id: 'user-2', email: 'otro@vkb.com' });
 
-      const dto: UpdateProfileDto = { email: 'otro@vkb.com' };
+      const dto: UpdateProfileDto = { email: 'otro@vkb.com', currentPassword: 'actual' };
 
       await expect(service.updateProfile('user-1', dto)).rejects.toThrow(
         new BadRequestException('El email ya está en uso'),
@@ -176,7 +176,11 @@ describe('UsersService', () => {
       expect(bcrypt.hash).toHaveBeenCalledWith('nuevaPass123', 10);
       expect(mockPrisma.user.update).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: { passwordHash: '$2b$10$hashed' },
+          data: {
+            passwordHash: '$2b$10$hashed',
+            // Cierra las sesiones abiertas en la misma escritura
+            refreshTokens: { updateMany: { where: { revoked: false }, data: { revoked: true } } },
+          },
         }),
       );
     });
@@ -191,6 +195,26 @@ describe('UsersService', () => {
 
       expect(bcrypt.compare).toHaveBeenCalledWith('mala', BASE_USER.passwordHash);
       expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    });
+
+    it('cambiar el email también exige la contraseña actual', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(BASE_USER);
+      (bcrypt.compare as jest.Mock).mockResolvedValue(false);
+
+      await expect(service.updateProfile('user-1', { email: 'nuevo@vkb.com' })).rejects.toThrow(
+        new BadRequestException('La contraseña actual no es correcta'),
+      );
+      expect(mockPrisma.user.update).not.toHaveBeenCalled();
+    });
+
+    it('cambiar el nombre no la pide ni cierra sesiones', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue(BASE_USER);
+      mockPrisma.user.update.mockResolvedValue(PROFILE_RESPONSE);
+
+      await service.updateProfile('user-1', { name: 'Otro', email: BASE_USER.email });
+
+      expect(bcrypt.compare).not.toHaveBeenCalled();
+      expect(mockPrisma.user.update.mock.calls[0][0].data).not.toHaveProperty('refreshTokens');
     });
 
     it('no incluye passwordHash en la respuesta devuelta al cliente', async () => {

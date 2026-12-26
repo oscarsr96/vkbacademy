@@ -28,9 +28,7 @@ const ALL_ROLES = Object.values(Role);
 
 /** Roles que puede otorgar quien está usando el panel. La API lo impone igual. */
 function assignableRoles(callerRole: Role | undefined): Role[] {
-  return callerRole === Role.SUPER_ADMIN
-    ? ALL_ROLES
-    : ALL_ROLES.filter((r) => r !== Role.SUPER_ADMIN);
+  return callerRole === Role.SUPER_ADMIN ? ALL_ROLES : [Role.STUDENT];
 }
 
 // ---------------------------------------------------------------------------
@@ -451,8 +449,8 @@ function UserRow({
   isPending: boolean;
 }) {
   const me = useAuthStore((st) => st.user);
-  // Un admin no gestiona a un super admin, y nadie se cambia el rol a sí mismo
-  const isLocked = user.role === Role.SUPER_ADMIN && me?.role !== Role.SUPER_ADMIN;
+  // Un admin solo gestiona alumnos, y nadie se cambia el rol a sí mismo
+  const isLocked = user.role !== Role.STUDENT && me?.role !== Role.SUPER_ADMIN;
   const roleOptions = isLocked ? [user.role] : assignableRoles(me?.role);
   const initials = user.name
     .split(' ')

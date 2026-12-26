@@ -6,9 +6,11 @@ import type { AuthenticatedUser } from '../types/authenticated-user';
 /**
  * Frontera entre ADMIN y SUPER_ADMIN en la gestión de usuarios.
  *
- *  - Solo un SUPER_ADMIN puede otorgar el rol SUPER_ADMIN.
- *  - Solo un SUPER_ADMIN puede modificar la cuenta de otro: restablecerle la
+ *  - Un ADMIN solo gestiona alumnos. Crear, nombrar o tocar a otros
+ *    administradores es cosa del SUPER_ADMIN: restablecerle a alguien la
  *    contraseña o cambiarle el email equivale a entrar como él.
+ *  - Eso incluye su propia cuenta: la suya la cambia desde el perfil, que pide
+ *    la contraseña actual.
  *  - Nadie se cambia el rol a sí mismo, para que siempre conste quién promovió.
  *
  * Usar siempre DESPUÉS de JwtAuthGuard y RolesGuard.
@@ -20,10 +22,11 @@ export class SuperAdminBoundaryGuard implements CanActivate {
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const { user, params, body } = context.switchToHttp().getRequest<{
       user: AuthenticatedUser;
-      params: { id?: string };
+      params: { id?: string; userId?: string };
       body?: { role?: unknown };
     }>();
-    const targetId = params.id;
+    // En /academies/:id/members/:userId el `id` es la academia
+    const targetId = params.userId ?? params.id;
     const changesRole = body?.role !== undefined;
 
     if (changesRole && targetId === user.id) {
@@ -33,8 +36,8 @@ export class SuperAdminBoundaryGuard implements CanActivate {
     if (user.role === Role.SUPER_ADMIN) return true;
 
     // Los guards corren antes que el ValidationPipe, que convierte a string:
-    // ["SUPER_ADMIN"] acabaría siendo "SUPER_ADMIN". Se compara ya convertido.
-    if (changesRole && String(body?.role) === Role.SUPER_ADMIN) {
+    // ["ADMIN"] acabaría siendo "ADMIN". Se compara ya convertido.
+    if (changesRole && String(body?.role) !== Role.STUDENT) {
       throw new ForbiddenException('Solo un super admin puede otorgar ese rol');
     }
 
@@ -43,7 +46,7 @@ export class SuperAdminBoundaryGuard implements CanActivate {
         where: { id: targetId },
         select: { role: true },
       });
-      if (target?.role === Role.SUPER_ADMIN) {
+      if (target && target.role !== Role.STUDENT) {
         throw new ForbiddenException('Solo un super admin puede gestionar esta cuenta');
       }
     }

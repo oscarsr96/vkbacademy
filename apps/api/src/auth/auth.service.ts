@@ -13,6 +13,7 @@ import { randomBytes, randomUUID } from 'crypto';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
+import { newPasswordData } from './new-password';
 import { UsernameService } from '../username/username.service';
 import { RegisterStudentsDto } from './dto/register-students.dto';
 import { LoginDto } from './dto/login.dto';
@@ -289,11 +290,9 @@ export class AuthService {
       throw new BadRequestException('Token inválido o expirado');
     }
 
-    const passwordHash = await bcrypt.hash(newPassword, 10);
-
     await this.prisma.user.update({
       where: { id: user.id },
-      data: { passwordHash },
+      data: await newPasswordData(newPassword),
     });
 
     return { message: 'Contraseña actualizada correctamente' };

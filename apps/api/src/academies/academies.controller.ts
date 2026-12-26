@@ -11,6 +11,7 @@ import {
 import { Role } from '@prisma/client';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
+import { SuperAdminBoundaryGuard } from '../auth/guards/super-admin-boundary.guard';
 import { OwnAcademyGuard } from '../auth/guards/academy-scope.guards';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { AcademiesService } from './academies.service';
@@ -90,7 +91,7 @@ export class AcademiesController {
   }
 
   @Delete(':id/members/:userId')
-  @UseGuards(JwtAuthGuard, RolesGuard, OwnAcademyGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard, OwnAcademyGuard, SuperAdminBoundaryGuard)
   @Roles(Role.ADMIN, Role.SUPER_ADMIN)
   removeMember(@Param('id') id: string, @Param('userId') userId: string) {
     return this.academiesService.removeMember(id, userId);

@@ -3,6 +3,7 @@ import { AiUsageCategory, Prisma, Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateAdminUserDto } from './dto/create-admin-user.dto';
 import { UpdateAdminUserDto } from './dto/update-admin-user.dto';
+import { newPasswordData } from '../auth/new-password';
 import * as bcrypt from 'bcrypt';
 
 /** Coste de IA de un usuario, en dólares, tal y como lo consume el panel. */
@@ -177,13 +178,11 @@ export class AdminUsersService {
       if (existing) throw new BadRequestException('Ya existe un usuario con ese email');
     }
 
-    const data: Record<string, unknown> = {};
+    const data: Prisma.UserUncheckedUpdateInput = {};
     if (dto.name !== undefined) data.name = dto.name;
     if (dto.email !== undefined) data.email = dto.email;
     if ('schoolYearId' in dto) data.schoolYearId = dto.schoolYearId ?? null;
-    if (dto.password) {
-      data.passwordHash = await bcrypt.hash(dto.password, 10);
-    }
+    if (dto.password) Object.assign(data, await newPasswordData(dto.password));
 
     return this.prisma.user.update({
       where: { id: userId },
@@ -237,10 +236,9 @@ export class AdminUsersService {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException('Usuario no encontrado');
 
-    const passwordHash = await bcrypt.hash(password, 10);
     await this.prisma.user.update({
       where: { id: userId },
-      data: { passwordHash },
+      data: await newPasswordData(password),
     });
 
     return { message: 'Contraseña restablecida' };

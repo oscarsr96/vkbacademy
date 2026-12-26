@@ -67,7 +67,7 @@ describe('Aislamiento entre academias', () => {
   describe('el admin de otra academia no puede actuar sobre el alumno (404)', () => {
     it.each<[string, () => request.Test]>([
       ['editar', () => authPatch(`/admin/users/${studentId}`, oscarAdmin, { name: 'Robado' })],
-      ['cambiar rol', () => authPatch(`/admin/users/${studentId}/role`, oscarAdmin, { role: 'ADMIN' })],
+      ['cambiar rol', () => authPatch(`/admin/users/${studentId}/role`, oscarAdmin, { role: 'STUDENT' })],
       [
         'cambiar contraseña',
         () => authPatch(`/admin/users/${studentId}/password`, oscarAdmin, { password: 'robada-123' }),
