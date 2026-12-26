@@ -127,17 +127,6 @@ jobs:
       name: pre
       url: ${{ vars.SMOKE_WEB_URL }}
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 9.14.4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'pnpm'
-
       - name: Deploy API a Render (PRE)
         env:
           RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
@@ -188,19 +177,21 @@ jobs:
           echo "Timeout esperando deploy PRE"
           exit 1
 
-      - name: Instalar dependencias (para Vercel build)
-        run: pnpm install --frozen-lockfile
-
-      - name: Deploy web a Vercel (PRE)
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID_PRE }}
+      # Vercel PRE tampoco se despliega aquí: su Git integration publica cada
+      # push a main, igual que en PROD. Hacerlo además por CLI duplicaba el
+      # despliegue y ataba el pipeline a un token que caduca.
+      - name: Verificar que Vercel PRE está respondiendo
         run: |
-          npm install -g vercel@latest
-          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
-          vercel build --prod --token="$VERCEL_TOKEN"
-          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+          for i in $(seq 1 10); do
+            if curl -fsS --max-time 10 "${{ vars.SMOKE_WEB_URL }}/" > /dev/null 2>&1; then
+              echo "Vercel PRE respondiendo en intento $i"
+              exit 0
+            fi
+            echo "Esperando Vercel PRE... intento $i"
+            sleep 10
+          done
+          echo "Vercel PRE no respondió"
+          exit 1
 
   # ── 3. Smoke tests contra PRE ───────────────────────────────────────────────
   smoke-pre:
