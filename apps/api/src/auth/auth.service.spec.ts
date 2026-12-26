@@ -441,7 +441,10 @@ describe('AuthService', () => {
 
       expect(mockPrisma.user.update).toHaveBeenCalledWith({
         where: { id: 'st1' },
-        data: { passwordHash: 'newhash' },
+        data: {
+          passwordHash: 'newhash',
+          refreshTokens: { updateMany: { where: { revoked: false }, data: { revoked: true } } },
+        },
       });
     });
   });

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { useAuthStore } from '../store/auth.store';
+import { authApi } from '../api/auth.api';
 import { usersApi } from '../api/users.api';
 import { useMyChallenges } from '../hooks/useChallenges';
 import { Role, type User } from '@vkbacademy/shared';
@@ -20,13 +21,22 @@ function PersonalDataSection({ user }: { user: User }) {
   const setUser = useAuthStore((s) => s.setUser);
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email ?? '');
+  const [current, setCurrent] = useState('');
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
 
+  const emailChanged = email !== (user.email ?? '');
+
   const { mutate, isPending } = useMutation({
-    mutationFn: () => usersApi.updateProfile({ name, email }),
+    // Solo lo que cambia: un alumno sin email mandaría '' y la API lo rechaza
+    mutationFn: () =>
+      usersApi.updateProfile({
+        ...(name !== user.name ? { name } : {}),
+        ...(emailChanged ? { email, currentPassword: current } : {}),
+      }),
     onSuccess: (updated) => {
       setUser({ ...user, name: updated.name, email: updated.email });
+      setCurrent('');
       setStatus('success');
     },
     onError: (err: unknown) => {
@@ -42,7 +52,7 @@ function PersonalDataSection({ user }: { user: User }) {
     mutate();
   }
 
-  const unchanged = name === user.name && email === user.email;
+  const unchanged = name === user.name && !emailChanged;
 
   return (
     <div className="vkb-card animate-in" style={{ marginBottom: 20 }}>
@@ -54,8 +64,9 @@ function PersonalDataSection({ user }: { user: User }) {
       </div>
       <form onSubmit={handleSubmit} noValidate style={{ marginTop: 20 }}>
         <div className="field" style={{ marginBottom: 16 }}>
-          <label>Nombre completo</label>
+          <label htmlFor="profile-name">Nombre completo</label>
           <input
+            id="profile-name"
             value={name}
             onChange={(e) => {
               setName(e.target.value);
@@ -65,8 +76,9 @@ function PersonalDataSection({ user }: { user: User }) {
           />
         </div>
         <div className="field" style={{ marginBottom: 20 }}>
-          <label>Correo electrónico</label>
+          <label htmlFor="profile-email">Correo electrónico</label>
           <input
+            id="profile-email"
             type="email"
             value={email}
             onChange={(e) => {
@@ -76,7 +88,27 @@ function PersonalDataSection({ user }: { user: User }) {
             required
           />
         </div>
-        <button type="submit" className="btn btn-primary" disabled={isPending || unchanged}>
+        {emailChanged && (
+          <div className="field" style={{ marginBottom: 20 }}>
+            <label htmlFor="email-password">Tu contraseña, para confirmar el cambio de correo</label>
+            <input
+              id="email-password"
+              autoComplete="current-password"
+              type="password"
+              value={current}
+              onChange={(e) => {
+                setCurrent(e.target.value);
+                setStatus('idle');
+              }}
+              placeholder="••••••••"
+            />
+          </div>
+        )}
+        <button
+          type="submit"
+          className="btn btn-primary"
+          disabled={isPending || unchanged || (emailChanged && !current)}
+        >
           {isPending ? 'Guardando...' : 'Guardar cambios'}
         </button>
         {status === 'success' && (
@@ -96,7 +128,8 @@ function PersonalDataSection({ user }: { user: User }) {
 
 // ─── Sección: cambiar contraseña ───────────────────────────────────────────────
 
-function ChangePasswordSection() {
+function ChangePasswordSection({ user }: { user: User }) {
+  const setTokens = useAuthStore((s) => s.setTokens);
   const [current, setCurrent] = useState('');
   const [newPass, setNewPass] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -104,7 +137,18 @@ function ChangePasswordSection() {
   const [errorMsg, setErrorMsg] = useState('');
 
   const { mutate, isPending } = useMutation({
-    mutationFn: () => usersApi.updateProfile({ password: newPass, currentPassword: current }),
+    mutationFn: async () => {
+      await usersApi.updateProfile({ password: newPass, currentPassword: current });
+      // El cambio cierra todas las sesiones, también esta: se abre una nueva. Si
+      // no se pudiera, la contraseña ya está cambiada y solo tocará volver a entrar.
+      const identifier = user.username ?? user.email;
+      if (identifier) {
+        await authApi
+          .login({ identifier, password: newPass })
+          .then(setTokens)
+          .catch(() => undefined);
+      }
+    },
     onSuccess: () => {
       setStatus('success');
       setCurrent('');
@@ -190,7 +234,7 @@ function ChangePasswordSection() {
         </button>
         {status === 'success' && (
           <div className="alert alert-success" style={{ marginTop: 14 }}>
-            Contraseña actualizada correctamente.
+            Contraseña actualizada. Hemos cerrado la sesión en tus otros dispositivos.
           </div>
         )}
         {status === 'error' && (
@@ -244,7 +288,7 @@ export default function ProfilePage() {
       {/* Formularios */}
       <div style={S.content}>
         <PersonalDataSection user={user} />
-        <ChangePasswordSection />
+        <ChangePasswordSection user={user} />
       </div>
     </div>
   );

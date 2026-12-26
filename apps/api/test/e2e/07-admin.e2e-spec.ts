@@ -114,7 +114,7 @@ describe('Admin — /admin', () => {
     });
 
     it('devuelve 400 si el rol es inválido', async () => {
-      const res = await authPost('/admin/users', adminToken, {
+      const res = await authPost('/admin/users', superAdminToken, {
         email: 'rol.invalido@test.com',
         name: 'rol-invalido',
         password: 'password123',
@@ -139,10 +139,15 @@ describe('Admin — /admin', () => {
   // ─── PATCH /admin/users/:id/role ───────────────────────────────────────────
 
   describe('PATCH /admin/users/:id/role', () => {
-    it('ADMIN puede cambiar el rol de un usuario', async () => {
+    it('ADMIN no puede nombrar administradores (403)', async () => {
+      const res = await authPatch(`/admin/users/${studentId}/role`, adminToken, { role: 'ADMIN' });
+      expect(res.status).toBe(403);
+    });
+
+    it('SUPER_ADMIN puede cambiar el rol de un usuario', async () => {
       if (!createdUserId) return;
 
-      const res = await authPatch(`/admin/users/${createdUserId}/role`, adminToken, {
+      const res = await authPatch(`/admin/users/${createdUserId}/role`, superAdminToken, {
         role: 'ADMIN',
       });
 
@@ -153,7 +158,7 @@ describe('Admin — /admin', () => {
     it('devuelve 400 si el rol es inválido', async () => {
       if (!createdUserId) return;
 
-      const res = await authPatch(`/admin/users/${createdUserId}/role`, adminToken, {
+      const res = await authPatch(`/admin/users/${createdUserId}/role`, superAdminToken, {
         role: 'ROL_INVALIDO',
       });
 
@@ -172,10 +177,11 @@ describe('Admin — /admin', () => {
   // ─── DELETE /admin/users/:id ───────────────────────────────────────────────
 
   describe('DELETE /admin/users/:id', () => {
-    it('ADMIN puede eliminar un usuario', async () => {
+    it('ADMIN no puede eliminar a otro ADMIN (403); SUPER_ADMIN sí', async () => {
       if (!createdUserId) return;
 
-      const res = await authDelete(`/admin/users/${createdUserId}`, adminToken);
+      expect((await authDelete(`/admin/users/${createdUserId}`, adminToken)).status).toBe(403);
+      const res = await authDelete(`/admin/users/${createdUserId}`, superAdminToken);
 
       expect([200, 204]).toContain(res.status);
 

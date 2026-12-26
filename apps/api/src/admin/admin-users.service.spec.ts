@@ -414,6 +414,7 @@ describe('AdminUsersService', () => {
       expect(updateArgs.where).toEqual({ id: 'user-1' });
       expect(updateArgs.data.passwordHash).toEqual(expect.any(String));
       expect(updateArgs.data.passwordHash).not.toBe('nuevaClave123');
+      expect(updateArgs.data.refreshTokens.updateMany.data).toEqual({ revoked: true });
     });
 
     it('lanza NotFoundException si el usuario no existe', async () => {

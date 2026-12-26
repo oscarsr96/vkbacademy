@@ -307,3 +307,30 @@ describe('AdminUsersPage — frontera con SUPER_ADMIN (#128)', () => {
     expect(screen.getByLabelText('Rol de Jefa')).toBeDisabled();
   });
 });
+
+describe('AdminUsersPage — un admin solo gestiona alumnos', () => {
+  beforeEach(() => {
+    mockGetUsers.mockResolvedValue({ data: USERS, total: 3 });
+  });
+
+  const optionsOf = (name: string) =>
+    within(screen.getByLabelText(`Rol de ${name}`))
+      .getAllByRole('option')
+      .map((o) => (o as HTMLOptionElement).value);
+
+  it('un admin ve a los otros admins sin acciones y no puede nombrar a nadie', async () => {
+    caller.user = { id: 'yo', role: 'ADMIN' };
+    renderPage();
+    const row = (await screen.findByText('Admin Club')).closest('tr')!;
+    expect(within(row).queryAllByRole('button')).toHaveLength(0);
+    expect(optionsOf('Ana')).toEqual([Role.STUDENT]);
+  });
+
+  it('un super admin sí los gestiona', async () => {
+    caller.user = { id: 'jefa', role: 'SUPER_ADMIN' };
+    renderPage();
+    const row = (await screen.findByText('Admin Club')).closest('tr')!;
+    expect(within(row).getByTitle('Editar')).toBeInTheDocument();
+    expect(optionsOf('Ana')).toContain(Role.ADMIN);
+  });
+});

@@ -32,7 +32,8 @@ describe('Límites de /auth', () => {
     const nest = module.createNestApplication<NestExpressApplication>();
     nest.set('trust proxy', TRUSTED_PROXIES);
     app = nest;
-    await app.init();
+    // Un solo puerto para todo el test: si no, supertest abre un servidor por petición
+    await app.listen(0);
   });
 
   afterEach(() => app.close());

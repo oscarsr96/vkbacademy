@@ -88,7 +88,8 @@ Usuarios: alumnos, admins, super_admin. Los padres/tutores no tienen cuenta: reg
 | Subir vídeos            |   ❌    |  ✅   |     ✅      |
 | Realizar tests          |   ✅    |  ✅   |     ✅      |
 | Ver resultados de todos |   ❌    |  ✅   |     ✅      |
-| Gestionar usuarios      |   ❌    |  ✅   |     ✅      |
+| Gestionar alumnos       |   ❌    |  ✅   |     ✅      |
+| Gestionar admins        |   ❌    |  ❌   |     ✅      |
 | Ver métricas globales   |   ❌    |  ✅   |     ✅      |
 | Canjear puntos          |   ✅    |  ❌   |     ❌      |
 | Gestionar retos (CRUD)  |   ❌    |  ✅   |     ✅      |
