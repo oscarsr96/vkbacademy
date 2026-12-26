@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { StudyDifficulty, StudyExercise } from '@vkbacademy/shared';
+import type {
+  StudyDifficulty,
+  StudyExercise,
+  StudyExerciseAttemptResult,
+  StudyExerciseVerdict,
+} from '@vkbacademy/shared';
 import api from '../../lib/axios';
 import MathText from '../ui/MathText';
 
@@ -13,19 +18,7 @@ const DIFFICULTY_LABEL: Record<StudyDifficulty, string> = {
   HARD: 'Difícil',
 };
 
-type Verdict = 'correct' | 'partial' | 'incorrect';
-
-interface EvaluationResult {
-  verdict: Verdict;
-  feedback: string;
-}
-
-interface AttemptResult {
-  verdict: Verdict;
-  feedback?: string;
-  solution: string;
-  explanation: string;
-}
+type Verdict = StudyExerciseVerdict;
 
 export default function ExercisePractice({
   exercises,
@@ -34,10 +27,11 @@ export default function ExercisePractice({
   exercises: PracticeExercise[];
   planId: string;
 }) {
-  const [revealed, setRevealed] = useState<Record<number, boolean>>({});
   const [selected, setSelected] = useState<Record<number, number | null>>({});
   const [answers, setAnswers] = useState<Record<number, string>>({});
-  const [evaluations, setEvaluations] = useState<Record<number, EvaluationResult>>({});
+  // La solución llega aquí, con el resultado del intento: antes no existe en el
+  // navegador. Un ejercicio está resuelto si tiene resultado.
+  const [results, setResults] = useState<Record<number, StudyExerciseAttemptResult>>({});
   const [evalErrors, setEvalErrors] = useState<Record<number, string>>({});
   const queryClient = useQueryClient();
 
@@ -52,14 +46,10 @@ export default function ExercisePractice({
       answer: string;
     }) =>
       api
-        .post<AttemptResult>(`/study-plans/${planId}/exercises/${exerciseId}/attempt`, { answer })
+        .post<StudyExerciseAttemptResult>(`/study-plans/${planId}/exercises/${exerciseId}/attempt`, { answer })
         .then((r) => ({ index, data: r.data })),
     onSuccess: ({ index, data }) => {
-      setEvaluations((prev) => ({
-        ...prev,
-        [index]: { verdict: data.verdict, feedback: data.feedback ?? '' },
-      }));
-      setRevealed((prev) => ({ ...prev, [index]: true }));
+      setResults((prev) => ({ ...prev, [index]: data }));
       setEvalErrors((prev) => {
         const next = { ...prev };
         delete next[index];
@@ -80,9 +70,7 @@ export default function ExercisePractice({
         [variables.index]:
           text ?? 'No se pudo registrar la respuesta. Inténtalo de nuevo en unos segundos.',
       }));
-      // El alumno no se queda bloqueado: se revela la solución igualmente,
-      // aunque el intento no haya llegado a registrarse.
-      setRevealed((prev) => ({ ...prev, [variables.index]: true }));
+      // La respuesta se conserva y «Comprobar» sigue activo para reintentarlo.
     },
   });
 
@@ -110,12 +98,7 @@ export default function ExercisePractice({
   // para los OPEN se deja el texto escrito, así el alumno lo corrige en vez de
   // partir de cero.
   function retryExercise(index: number, ex: PracticeExercise) {
-    setRevealed((prev) => {
-      const next = { ...prev };
-      delete next[index];
-      return next;
-    });
-    setEvaluations((prev) => {
+    setResults((prev) => {
       const next = { ...prev };
       delete next[index];
       return next;
@@ -145,10 +128,9 @@ export default function ExercisePractice({
           key={i}
           exercise={ex}
           index={i}
-          revealed={!!revealed[i]}
           selected={selected[i] ?? null}
           answer={answers[i] ?? ''}
-          evaluation={evaluations[i] ?? null}
+          result={results[i] ?? null}
           evaluationError={evalErrors[i] ?? null}
           evaluating={evaluatingIdx === i}
           // La mutación es única para todas las tarjetas: mientras hay una
@@ -168,10 +150,9 @@ export default function ExercisePractice({
 function ExerciseCard({
   exercise,
   index,
-  revealed,
   selected,
   answer,
-  evaluation,
+  result,
   evaluationError,
   evaluating,
   blocked,
@@ -182,10 +163,9 @@ function ExerciseCard({
 }: {
   exercise: PracticeExercise;
   index: number;
-  revealed: boolean;
   selected: number | null;
   answer: string;
-  evaluation: EvaluationResult | null;
+  result: StudyExerciseAttemptResult | null;
   evaluationError: string | null;
   evaluating: boolean;
   /** Hay un intento en vuelo (puede ser el de otra tarjeta) */
@@ -196,9 +176,10 @@ function ExerciseCard({
   onRetry: () => void;
 }) {
   const hasOptions = exercise.options.length > 0;
-  const correctIndex = hasOptions
+  const revealed = result !== null;
+  const correctIndex = result
     ? exercise.options.findIndex(
-        (o) => normalizeForMatch(o) === normalizeForMatch(exercise.solution),
+        (o) => normalizeForMatch(o) === normalizeForMatch(result.solution),
       )
     : -1;
   const canCheck = hasOptions ? selected !== null : answer.trim().length > 0;
@@ -284,25 +265,25 @@ function ExerciseCard({
         </div>
       )}
 
-      {revealed && evaluation && evaluation.feedback && (
-        <div style={{ ...s.verdictBox, ...VERDICT_STYLES[evaluation.verdict] }}>
-          <div style={s.verdictHeader}>{verdictLabel(evaluation.verdict)}</div>
+      {result?.feedback && (
+        <div style={{ ...s.verdictBox, ...VERDICT_STYLES[result.verdict] }}>
+          <div style={s.verdictHeader}>{verdictLabel(result.verdict)}</div>
           <div style={s.verdictFeedback}>
-            <MathText>{evaluation.feedback}</MathText>
+            <MathText>{result.feedback}</MathText>
           </div>
         </div>
       )}
 
-      {revealed && (
+      {result && (
         <div style={s.solution}>
           <div style={s.solutionLine}>
             <strong style={s.solutionLabel}>Solución:</strong>{' '}
-            <MathText>{exercise.solution}</MathText>
+            <MathText>{result.solution}</MathText>
           </div>
-          {exercise.explanation && (
+          {result.explanation && (
             <div style={s.solutionLine}>
               <strong style={s.solutionLabel}>Explicación:</strong>{' '}
-              <MathText>{exercise.explanation}</MathText>
+              <MathText>{result.explanation}</MathText>
             </div>
           )}
         </div>

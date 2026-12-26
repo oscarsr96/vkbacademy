@@ -1,3 +1,4 @@
+import type { StudyPlanExercise } from '@vkbacademy/shared';
 import {
   BadRequestException,
   ForbiddenException,
@@ -482,7 +483,9 @@ export class StudyPlansService {
     }));
 
     const exercises = Array.isArray(plan.exercises)
-      ? withExerciseIds(plan.exercises as unknown as GeneratedTopicExercise[], plan.id)
+      ? withExerciseIds(plan.exercises as unknown as GeneratedTopicExercise[], plan.id).map(
+          toStudentExercise,
+        )
       : null;
 
     return {
@@ -800,4 +803,13 @@ export function withExerciseIds(
   planId: string,
 ): GeneratedTopicExercise[] {
   return exercises.map((e, i) => (e.id ? e : { ...e, id: `legacy-${planId}-${i}` }));
+}
+
+/**
+ * Lo que ve el alumno antes de responder. Se listan los campos uno a uno en vez
+ * de quitar los secretos: si mañana el ejercicio gana otro campo, no se filtra.
+ */
+function toStudentExercise(exercise: GeneratedTopicExercise): StudyPlanExercise {
+  const { id, statement, type, options, topicLabel, difficulty } = exercise;
+  return { id, statement, type, options, topicLabel, difficulty };
 }
