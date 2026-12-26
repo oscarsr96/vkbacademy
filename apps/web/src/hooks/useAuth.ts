@@ -37,14 +37,13 @@ export function useRegisterStudents() {
 
 export function useLogout() {
   const { refreshToken, logout } = useAuthStore();
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   return useMutation({
     mutationFn: () => authApi.logout(refreshToken ?? ''),
     onSettled: () => {
+      // Al quedarse sin usuario se borran sus datos (ver session-isolation)
       logout();
-      queryClient.clear();
       navigate('/login', { replace: true });
     },
   });

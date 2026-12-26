@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { AcademyProvider } from './contexts/AcademyContext';
+import { isolateSessions } from './lib/session-isolation';
 import { bootstrapSession } from './lib/session-bootstrap';
 import './styles/global.css';
 
@@ -15,6 +16,8 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+isolateSessions(queryClient);
 
 // Antes de pintar: si queda un refresh token de una sesión anterior, renovarla.
 // Las guardas de ruta esperan a que esto resuelva (ver sessionReady).
