@@ -5,8 +5,7 @@ import { adminApi, type CreateChallengePayload, type UpdateChallengePayload } fr
 export function useRedeemItem() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ itemName, cost }: { itemName: string; cost: number }) =>
-      challengesApi.redeemItem(itemName, cost),
+    mutationFn: (itemId: string) => challengesApi.redeemItem(itemId),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['challenges', 'summary'] });
       void queryClient.invalidateQueries({ queryKey: ['challenges', 'my-progress'] });

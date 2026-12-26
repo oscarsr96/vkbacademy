@@ -25,3 +25,6 @@ export * from './types/study.types';
 // Utilidades de API
 export * from './types/pagination.types';
 export * from './types/api.types';
+
+// Catálogo de la tienda
+export * from './merch';

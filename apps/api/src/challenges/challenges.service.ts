@@ -1,3 +1,4 @@
+import { MERCH_CATALOG } from '@vkbacademy/shared';
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ChallengeCadence, ChallengeType, Prisma, Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
@@ -489,7 +490,11 @@ export class ChallengesService {
   }
 
   /** Canjea puntos del usuario por un artículo de merchandising */
-  async redeemItem(userId: string, itemName: string, cost: number, academyId?: string | null) {
+  async redeemItem(userId: string, itemId: string, academyId?: string | null) {
+    const item = MERCH_CATALOG.find((i) => i.id === itemId);
+    if (!item) throw new BadRequestException('Ese artículo no está en la tienda');
+    const { name: itemName, cost } = item;
+
     return this.prisma.$transaction(async (tx) => {
       // La condición del saldo viaja en el WHERE de la escritura: decide la base de
       // datos, no el proceso. Leer y luego decrementar dejaba que dos canjes

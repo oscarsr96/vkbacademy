@@ -49,12 +49,7 @@ export class ChallengesController {
     @CurrentAcademy() academyId: string | null,
   ) {
     try {
-      return await this.challengesService.redeemItem(
-        req.user.id,
-        dto.itemName,
-        dto.cost,
-        academyId,
-      );
+      return await this.challengesService.redeemItem(req.user.id, dto.itemId, academyId);
     } catch (err: unknown) {
       // El servicio ya lanza la excepción con su código y su mensaje: dejarla
       // pasar tal cual. Envolverlo todo en un 400 con `err.message` degradaba

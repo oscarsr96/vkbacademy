@@ -1,12 +1,11 @@
-import { IsString, IsInt, MinLength, MaxLength, Min } from 'class-validator';
+import { IsIn } from 'class-validator';
+import { MERCH_CATALOG } from '@vkbacademy/shared';
 
 export class RedeemItemDto {
-  @IsString()
-  @MinLength(2)
-  @MaxLength(200)
-  itemName: string;
-
-  @IsInt()
-  @Min(1)
-  cost: number;
+  /** Solo el artículo: el nombre y el precio los pone el servidor. */
+  @IsIn(
+    MERCH_CATALOG.map((item) => item.id),
+    { message: 'Ese artículo no está en la tienda' },
+  )
+  itemId: string;
 }
