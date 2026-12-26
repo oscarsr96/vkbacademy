@@ -96,14 +96,14 @@ pnpm --filter @vkbacademy/api exec prisma migrate dev
 pnpm --filter @vkbacademy/api exec prisma db seed
 ```
 
-Usuarios creados por el seed (login con email o username + contraseña en `POST /auth/login`):
+Usuarios que crea el seed, **solo para desarrollo local** (login con email o username en `POST /auth/login`; la contraseña está en `apps/api/prisma/seed.ts`):
 
-| Identifier | Contraseña | Rol |
-|-------|-----------|-----|
-| `superadmin@vkbacademy.com` | `password123` | SUPER_ADMIN |
-| `admin@vkbacademy.com` | `password123` | ADMIN (Vallekas Basket) |
-| `admin@cboscar.com` | `password123` | ADMIN (CB Oscar) |
-| `student@vkbacademy.com` (username `juan-garcia`) | `password123` | STUDENT (3º ESO, Vallekas Basket) — contacto familiar: `maria.lopez@example.com` |
+| Identifier | Rol |
+|-------|-----|
+| `superadmin@vkbacademy.com` | SUPER_ADMIN |
+| `admin@vkbacademy.com` | ADMIN (Vallekas Basket) |
+| `admin@cboscar.com` | ADMIN (CB Oscar) |
+| `student@vkbacademy.com` (username `juan-garcia`) | STUDENT (3º ESO, Vallekas Basket) — contacto familiar: `maria.lopez@example.com` |
 
 El alumno de seed tiene email porque se creó directamente en `seed.ts`. Los alumnos dados de alta desde `POST /auth/register-students` solo reciben `username` (sin email) — el email de esa solicitud queda como `guardianEmail`, no como credencial de login.
 
