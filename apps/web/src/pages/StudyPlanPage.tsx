@@ -245,11 +245,12 @@ export default function StudyPlanPage() {
       <footer style={s.footer}>
         <button
           type="button"
-          onClick={() => {
-            if (window.confirm('¿Borrar este plan de estudio?')) {
-              remove.mutate(id, { onSuccess: () => navigate('/study') });
-            }
-          }}
+          onClick={() =>
+            remove.mutate(
+              { id, title: data.title },
+              { onSuccess: (deleted) => deleted && navigate('/study') },
+            )
+          }
           disabled={remove.isPending}
           style={s.deleteBtn}
         >
