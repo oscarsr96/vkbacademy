@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { LEGAL_LINKS } from '../legal/legal';
 
 // Logo oficial Vallekas Basket (versión 2026)
 const VKB_LOGO = 'https://vallekasbasket.com/wp-content/uploads/2026/04/logotipo-vkb-368.webp';
@@ -182,6 +183,13 @@ export default function PublicLayout({
               Precios
             </Link>
           </div>
+          <nav aria-label="Textos legales" style={styles.footerLinks}>
+            {LEGAL_LINKS.map((l) => (
+              <Link key={l.to} to={l.to} style={styles.footerLink}>
+                {l.label}
+              </Link>
+            ))}
+          </nav>
         </div>
       </footer>
     </div>
@@ -357,7 +365,9 @@ const styles: Record<string, React.CSSProperties> = {
   },
   footerLinks: {
     display: 'flex',
-    gap: 8,
+    flexWrap: 'wrap' as const,
+    justifyContent: 'center',
+    gap: '8px 12px',
     alignItems: 'center',
   },
   footerLink: {

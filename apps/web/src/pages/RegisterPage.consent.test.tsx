@@ -24,6 +24,7 @@ vi.mock('../contexts/AcademyContext', () => ({
   useAcademyDomain: () => ({ academy: null }),
 }));
 
+import { LEGAL_VERSION } from '../legal/legal';
 import RegisterPage from './RegisterPage';
 
 function renderPage() {
@@ -39,7 +40,8 @@ async function rellenarFormularioMinimo() {
   await userEvent.type(screen.getByLabelText(/email del padre/i), 'padre@example.com');
   await userEvent.type(screen.getByLabelText(/nombre/i), 'Ana Pérez');
   await userEvent.selectOptions(screen.getByLabelText(/curso/i), 'sy1');
-  await userEvent.type(screen.getByLabelText(/contraseña/i), 'clave12345');
+  await userEvent.type(screen.getByLabelText(/contraseña del alumno/i), 'clave12345');
+  await userEvent.click(screen.getByLabelText(/padre, madre o tutor legal/i));
 }
 
 // ── Tests ──
@@ -55,7 +57,7 @@ describe('RegisterPage — consentimiento del resumen semanal', () => {
     // Hoy el campo se pide sin declarar propósito, y la pantalla siguiente
     // llega a decir que no se envían correos. Si se va a escribir, hay que
     // decirlo antes de recoger la dirección.
-    expect(screen.getByText(/lo usamos para poder mandarte/i)).toBeInTheDocument();
+    expect(screen.getByText(/lo usamos para recuperar la contraseña/i)).toBeInTheDocument();
   });
 
   it('la casilla viene desmarcada', () => {
@@ -84,5 +86,45 @@ describe('RegisterPage — consentimiento del resumen semanal', () => {
     await userEvent.click(screen.getByRole('button', { name: /crear/i }));
 
     expect(mockMutate.mock.calls[0][0].guardianDigestConsent).toBe(true);
+  });
+});
+
+describe('RegisterPage — aceptación de los textos legales', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('sin marcar la casilla no crea las cuentas y dice por qué', async () => {
+    renderPage();
+    const casilla = screen.getByLabelText(/padre, madre o tutor legal/i);
+    expect(casilla).not.toBeChecked();
+
+    await rellenarFormularioMinimo();
+    await userEvent.click(casilla); // la desmarca
+    await userEvent.click(screen.getByRole('button', { name: /crear/i }));
+
+    expect(mockMutate).not.toHaveBeenCalled();
+    expect(screen.getByRole('alert')).toHaveTextContent(/marcar esta casilla/i);
+  });
+
+  it('manda la versión de los textos que la familia tenía delante', async () => {
+    renderPage();
+    await rellenarFormularioMinimo();
+    await userEvent.click(screen.getByRole('button', { name: /crear/i }));
+
+    expect(mockMutate.mock.calls[0][0].privacyConsentVersion).toBe(LEGAL_VERSION);
+  });
+
+  it('enlaza los textos en otra pestaña: leerlos no borra el formulario', () => {
+    renderPage();
+
+    for (const [name, href] of [
+      [/política de privacidad/i, '/privacidad'],
+      [/condiciones de uso/i, '/aviso-legal'],
+    ] as const) {
+      const link = screen.getByRole('link', { name });
+      expect(link).toHaveAttribute('href', href);
+      expect(link).toHaveAttribute('target', '_blank');
+    }
   });
 });

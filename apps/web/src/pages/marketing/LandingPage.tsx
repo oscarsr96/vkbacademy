@@ -88,30 +88,12 @@ const MERCH = [
   { name: 'Balón firmado por el equipo', pts: 1000 },
 ];
 
-const PLANS = [
-  {
-    name: 'Básico',
-    price: '10',
-    featured: false,
-    items: [
-      'Todos los cursos de su nivel',
-      'Vídeos y actividades interactivas',
-      'Exámenes del club con certificado',
-      'Puntos, retos y recompensas',
-    ],
-  },
-  {
-    name: 'Avanzado',
-    price: '20',
-    featured: true,
-    items: [
-      'Todo lo del plan Básico',
-      'Ejercicios generados al instante de cualquier tema',
-      'Actividades interactivas avanzadas',
-      'Entrenador de IA disponible 24/7',
-      'Acceso prioritario al contenido nuevo',
-    ],
-  },
+// Sin cifras a propósito: el precio está por decidir y lo comunica el club.
+const PLAN_ITEMS = [
+  'Todo el temario de su curso',
+  'Apuntes, ejercicios y exámenes de cualquier tema',
+  'Tutor de IA para resolver dudas',
+  'Certificados, retos y premios del club',
 ];
 
 const FAMILY = [
@@ -122,10 +104,6 @@ const FAMILY = [
   {
     title: 'Certificados que acreditan',
     text: 'Cada examen superado genera un PDF verificable con el sello del club.',
-  },
-  {
-    title: 'Menos que una clase suelta',
-    text: 'Una hora de clase particular cuesta 20-30 €. Aquí es un mes entero de acceso ilimitado.',
   },
 ];
 
@@ -354,7 +332,7 @@ export default function LandingPage({ clubName = 'Vallekas Basket' }: { clubName
           <SectionHead
             index="06"
             kicker="Para las familias"
-            title="Lo que estás pagando."
+            title="Lo que hace tu hijo/a."
             accent="Y lo que recibes."
           />
 
@@ -368,39 +346,25 @@ export default function LandingPage({ clubName = 'Vallekas Basket' }: { clubName
           </div>
 
           <div className="lp-plans">
-            {PLANS.map((plan) => (
-              <article
-                className={plan.featured ? 'lp-plan lp-plan-featured' : 'lp-plan'}
-                key={plan.name}
-              >
-                <div className="lp-plan-head">
-                  <span className="lp-plan-name">{plan.name}</span>
-                  {plan.featured && <span className="lp-plan-badge">Más elegido</span>}
-                </div>
+            <article className="lp-plan lp-plan-featured">
+              <div className="lp-plan-head">
+                <span className="lp-plan-name">Un único plan</span>
+              </div>
 
-                <p className="lp-plan-price">
-                  <span className="lp-plan-amount">{plan.price}</span>
-                  <span className="lp-plan-unit">€ al mes</span>
-                </p>
+              <p className="lp-text">
+                El club te informa del precio. Crear la cuenta no genera ningún cobro.
+              </p>
 
-                <ul className="lp-plan-list">
-                  {plan.items.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
+              <ul className="lp-plan-list">
+                {PLAN_ITEMS.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
 
-                <Link
-                  className={
-                    plan.featured
-                      ? 'lp-btn lp-btn-primary lp-btn-full'
-                      : 'lp-btn lp-btn-ghost lp-btn-full'
-                  }
-                  to="/register"
-                >
-                  Elegir {plan.name}
-                </Link>
-              </article>
-            ))}
+              <Link className="lp-btn lp-btn-primary lp-btn-full" to="/register">
+                Crear la cuenta
+              </Link>
+            </article>
           </div>
         </div>
       </section>

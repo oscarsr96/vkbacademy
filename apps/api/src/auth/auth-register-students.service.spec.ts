@@ -158,6 +158,7 @@ describe('AuthService.registerStudents', () => {
     const result = await service.registerStudents({
       guardianEmail: 'padre@example.com',
       academySlug: 'vallekas-basket',
+      privacyConsentVersion: '2026-12-27',
       students: [
         { name: 'Ana Pérez', schoolYearId: 'sy1', password: 'clave12345' },
         { name: 'Luis Pérez', schoolYearId: 'sy1', password: 'otraClave99' },
@@ -173,6 +174,7 @@ describe('AuthService.registerStudents', () => {
     const result = await service.registerStudents({
       guardianEmail: 'padre@example.com',
       academySlug: 'vallekas-basket',
+      privacyConsentVersion: '2026-12-27',
       students: [{ name: 'Ana Pérez', schoolYearId: 'sy1', password: 'clave12345' }],
     });
 
@@ -185,6 +187,7 @@ describe('AuthService.registerStudents', () => {
     await service.registerStudents({
       guardianEmail: 'padre@example.com',
       academySlug: 'vallekas-basket',
+      privacyConsentVersion: '2026-12-27',
       students: [
         { name: 'Ana Pérez', schoolYearId: 'sy1', password: 'clave12345' },
         { name: 'Luis Pérez', schoolYearId: 'sy1', password: 'otraClave99' },
@@ -200,6 +203,7 @@ describe('AuthService.registerStudents', () => {
     await service.registerStudents({
       guardianEmail: 'padre@example.com',
       academySlug: 'vallekas-basket',
+      privacyConsentVersion: '2026-12-27',
       students: [{ name: 'Ana Pérez', schoolYearId: 'sy1', password: 'clave12345' }],
     });
 
@@ -216,6 +220,7 @@ describe('AuthService.registerStudents', () => {
     await service.registerStudents({
       guardianEmail: 'padre@example.com',
       academySlug: 'vallekas-basket',
+      privacyConsentVersion: '2026-12-27',
       students: [
         { name: 'Ana Pérez', schoolYearId: 'sy1', password: 'clave12345' },
         { name: 'Luis Pérez', schoolYearId: 'sy1', password: 'otraClave99' },
@@ -235,6 +240,7 @@ describe('AuthService.registerStudents', () => {
       service.registerStudents({
         guardianEmail: 'padre@example.com',
         academySlug: 'academia-inexistente',
+        privacyConsentVersion: '2026-12-27',
         students: [{ name: 'Ana Pérez', schoolYearId: 'sy1', password: 'clave12345' }],
       }),
     ).rejects.toThrow(NotFoundException);
@@ -247,6 +253,7 @@ describe('AuthService.registerStudents', () => {
     await service.registerStudents({
       guardianEmail: 'padre@example.com',
       academySlug: 'vallekas-basket',
+      privacyConsentVersion: '2026-12-27',
       students: [
         { name: 'Ana Pérez', schoolYearId: 'sy1', password: 'clave12345' },
         { name: 'Luis Pérez', schoolYearId: 'sy1', password: 'otraClave99' },
@@ -274,6 +281,7 @@ describe('AuthService.registerStudents', () => {
       service.registerStudents({
         guardianEmail: 'padre@example.com',
         academySlug: 'vallekas-basket',
+        privacyConsentVersion: '2026-12-27',
         students: [{ name: 'Ana Pérez', schoolYearId: 'pwned', password: 'clave12345' }],
       }),
     ).rejects.toThrow(BadRequestException);
@@ -299,6 +307,7 @@ describe('AuthService.registerStudents', () => {
       service.registerStudents({
         guardianEmail: 'padre@example.com',
         academySlug: 'vallekas-basket',
+        privacyConsentVersion: '2026-12-27',
         students: [{ name: 'Ana Pérez', schoolYearId: 'sy1', password: 'clave12345' }],
       }),
     ).rejects.toThrow(ConflictException);
@@ -314,6 +323,7 @@ describe('AuthService.registerStudents', () => {
     const payload = {
       guardianEmail: 'padre@example.com',
       academySlug: 'vallekas-basket',
+      privacyConsentVersion: '2026-12-27',
       students: Array.from({ length: 11 }, (_, i) => ({
         name: `Alumno ${i}`,
         schoolYearId: 'sy1',
@@ -352,6 +362,7 @@ describe('AuthService.registerStudents', () => {
       {
         guardianEmail: '  Padre@Example.COM  ',
         academySlug: 'vallekas-basket',
+        privacyConsentVersion: '2026-12-27',
         students: [{ name: 'Ana Pérez', schoolYearId: 'sy1', password: 'clave12345' }],
       },
       { type: 'body', metatype: RegisterStudentsDto },
@@ -367,6 +378,7 @@ describe('AuthService.registerStudents', () => {
       service.registerStudents({
         guardianEmail: 'padre@example.com',
         academySlug: 'vallekas-basket',
+        privacyConsentVersion: '2026-12-27',
         students: [{ name: 'Ana Pérez', schoolYearId: 'sy1', password: 'clave12345' }],
       }),
     ).rejects.toThrow(BadRequestException);
@@ -379,6 +391,7 @@ describe('AuthService.registerStudents', () => {
     const dtoBase = {
       guardianEmail: 'padre@example.com',
       academySlug: 'vallekas-basket',
+      privacyConsentVersion: '2026-12-27',
       students: [
         { name: 'Ana García', schoolYearId: 'sy1', password: 'clave12345' },
         { name: 'Luis García', schoolYearId: 'sy1', password: 'clave12345' },
@@ -398,22 +411,15 @@ describe('AuthService.registerStudents', () => {
       }
     });
 
-    it('sin aceptación no inventa una fecha', async () => {
-      await service.registerStudents(dtoBase);
-
-      const { data } = mockTx.user.create.mock.calls[0][0];
-      expect(data.privacyConsentAt).toBeUndefined();
-      expect(data.privacyConsentVersion).toBeUndefined();
-    });
-
-    it('rechaza una versión que no sea una fecha', async () => {
+    it('rechaza el registro sin aceptación o con una versión que no sea una fecha', async () => {
       const pipe = new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true });
-      const validar = (privacyConsentVersion: string) =>
+      const validar = (privacyConsentVersion?: string) =>
         pipe.transform(
           { ...dtoBase, privacyConsentVersion },
           { type: 'body', metatype: RegisterStudentsDto },
         );
 
+      await expect(validar()).rejects.toThrow(BadRequestException);
       await expect(validar('cualquier cosa')).rejects.toThrow(BadRequestException);
       await expect(validar('2026-12-27')).resolves.toBeDefined();
     });
@@ -425,6 +431,7 @@ describe('AuthService.registerStudents', () => {
     const dtoBase = {
       guardianEmail: 'padre@example.com',
       academySlug: 'vallekas-basket',
+      privacyConsentVersion: '2026-12-27',
       students: [{ name: 'Ana Pérez', schoolYearId: 'sy1', password: 'clave12345' }],
     };
 

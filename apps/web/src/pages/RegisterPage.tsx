@@ -6,6 +6,7 @@ import { useAcademyDomain } from '../contexts/AcademyContext';
 import { getApiErrorMessage } from '../utils/errorMessage';
 import type { RegisteredStudent } from '../api/auth.api';
 import Icon from '../components/ui/Icon';
+import { LEGAL_ENTITY, LEGAL_VERSION } from '../legal/legal';
 
 /** Valida formato de email: x@y.z */
 function isValidEmail(email: string): boolean {
@@ -41,6 +42,8 @@ export default function RegisterPage() {
   const [guardianEmail, setGuardianEmail] = useState('');
   const [guardianEmailError, setGuardianEmailError] = useState('');
   const [digestConsent, setDigestConsent] = useState(false);
+  const [privacyConsent, setPrivacyConsent] = useState(false);
+  const [privacyError, setPrivacyError] = useState('');
   const [students, setStudents] = useState<StudentForm[]>([emptyStudent()]);
   const [studentErrors, setStudentErrors] = useState<Record<number, string>>({});
 
@@ -73,6 +76,7 @@ export default function RegisterPage() {
   function validate(): boolean {
     setGuardianEmailError('');
     setStudentErrors({});
+    setPrivacyError('');
     let ok = true;
 
     if (!isValidEmail(guardianEmail)) {
@@ -93,6 +97,11 @@ export default function RegisterPage() {
       ok = false;
     }
 
+    if (!privacyConsent) {
+      setPrivacyError('Para crear las cuentas tienes que marcar esta casilla');
+      ok = false;
+    }
+
     return ok;
   }
 
@@ -104,6 +113,7 @@ export default function RegisterPage() {
       guardianEmail,
       academySlug,
       guardianDigestConsent: digestConsent,
+      privacyConsentVersion: LEGAL_VERSION,
       students: students.map((st) => ({
         name: st.name.trim(),
         schoolYearId: st.schoolYearId,
@@ -161,8 +171,9 @@ export default function RegisterPage() {
             />
             {guardianEmailError && <span style={s.fieldError}>{guardianEmailError}</span>}
             <span style={s.fieldHint}>
-              No crea una cuenta ni sirve para iniciar sesión. Lo usamos para poder mandarte,
-              si quieres, un resumen semanal de lo que estudian tus hijos.
+              No crea una cuenta ni sirve para iniciar sesión. Lo usamos para recuperar la
+              contraseña de tus hijos, avisarte de cambios importantes y, si quieres, mandarte un
+              resumen semanal de lo que estudian.
             </span>
             <label htmlFor="digestConsent" style={s.consentRow}>
               <input
@@ -245,6 +256,44 @@ export default function RegisterPage() {
               ? `Has llegado al máximo de ${MAX_STUDENTS} alumnos por solicitud`
               : '+ Añadir otro alumno'}
           </button>
+
+          <div>
+            <label htmlFor="privacyConsent" style={{ ...s.consentRow, marginTop: 0 }}>
+              <input
+                id="privacyConsent"
+                type="checkbox"
+                checked={privacyConsent}
+                onChange={(e) => {
+                  setPrivacyConsent(e.target.checked);
+                  setPrivacyError('');
+                }}
+                aria-invalid={!!privacyError}
+                aria-describedby={privacyError ? 'privacyError privacyInfo' : 'privacyInfo'}
+                required
+              />
+              <span>
+                Soy su padre, madre o tutor legal. Acepto la{' '}
+                <Link to="/privacidad" target="_blank" style={s.link}>
+                  política de privacidad
+                </Link>{' '}
+                y las{' '}
+                <Link to="/aviso-legal" target="_blank" style={s.link}>
+                  condiciones de uso
+                </Link>
+                , y autorizo que sus preguntas y fotos de «Dudas» las responda una inteligencia
+                artificial de Anthropic (EE. UU.).
+              </span>
+            </label>
+            {privacyError && (
+              <span id="privacyError" role="alert" style={s.fieldError}>
+                {privacyError}
+              </span>
+            )}
+            <span id="privacyInfo" style={{ ...s.fieldHint, color: 'rgba(255,255,255,0.60)' }}>
+              Responsable: {LEGAL_ENTITY.name}. Usamos los datos para dar el servicio de estudio.
+              Puedes verlos, corregirlos o pedir que los borremos en {LEGAL_ENTITY.email}.
+            </span>
+          </div>
 
           <button
             type="submit"

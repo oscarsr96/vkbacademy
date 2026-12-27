@@ -53,12 +53,11 @@ export class RegisterStudentsDto {
 
   /**
    * Versión (fecha) de la política de privacidad que la familia tenía delante al
-   * aceptarla. La manda la web porque es ella quien muestra el texto. Opcional
-   * mientras haya en producción una web que todavía no la envía.
+   * aceptarla. La manda la web porque es ella quien muestra el texto. Sin ella
+   * no se crean cuentas de menores.
    */
-  @IsOptional()
-  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Versión de la política de privacidad no válida' })
-  privacyConsentVersion?: string;
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Debes aceptar la política de privacidad' })
+  privacyConsentVersion: string;
 
   /** Obligatorio: sin academia el alumno no sería visible para ningún admin. */
   @IsString({ message: 'Debes indicar la academia' })

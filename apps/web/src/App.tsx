@@ -40,6 +40,9 @@ const AdminRedemptionsPage = lazy(() => import('./pages/admin/AdminRedemptionsPa
 const AdminCertificatesPage = lazy(() => import('./pages/admin/AdminCertificatesPage'));
 const AdminExamBankPage = lazy(() => import('./pages/admin/AdminExamBankPage'));
 const AdminAcademiesPage = lazy(() => import('./pages/admin/AdminAcademiesPage'));
+const PrivacyPage = lazy(() => import('./pages/marketing/PrivacyPage'));
+const LegalNoticePage = lazy(() => import('./pages/marketing/LegalNoticePage'));
+const CookiesPage = lazy(() => import('./pages/marketing/CookiesPage'));
 const TutorPage = lazy(() => import('./pages/TutorPage'));
 
 // Fallback de carga mientras se descarga el chunk de una ruta diferida
@@ -106,6 +109,9 @@ export default function App() {
           <Route path="/verify" element={<VerifyCertificatePage />} />
           <Route path="/verify/:code" element={<VerifyCertificatePage />} />
           <Route path="/baja/:token" element={<UnsubscribePage />} />
+          <Route path="/privacidad" element={<PrivacyPage />} />
+          <Route path="/aviso-legal" element={<LegalNoticePage />} />
+          <Route path="/cookies" element={<CookiesPage />} />
         </Route>
 
         {/* ── Landing por academia (sin layout compartido — tiene su propio navbar) ── */}
