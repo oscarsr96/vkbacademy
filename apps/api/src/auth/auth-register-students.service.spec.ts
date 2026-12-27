@@ -373,6 +373,52 @@ describe('AuthService.registerStudents', () => {
 
     expect(mockTx.user.create).not.toHaveBeenCalled();
   });
+  // ─── Prueba de aceptación de la política de privacidad ─────────────────────
+
+  describe('aceptación de la política de privacidad', () => {
+    const dtoBase = {
+      guardianEmail: 'padre@example.com',
+      academySlug: 'vallekas-basket',
+      students: [
+        { name: 'Ana García', schoolYearId: 'sy1', password: 'clave12345' },
+        { name: 'Luis García', schoolYearId: 'sy1', password: 'clave12345' },
+      ],
+    };
+
+    beforeEach(() => mockUsernames.allocate.mockResolvedValue(['ana-garcia', 'luis-garcia']));
+
+    it('guarda en cada hermano cuándo se aceptó y qué versión del texto', async () => {
+      const antes = Date.now();
+      await service.registerStudents({ ...dtoBase, privacyConsentVersion: '2026-12-27' });
+
+      expect(mockTx.user.create).toHaveBeenCalledTimes(2);
+      for (const [args] of mockTx.user.create.mock.calls) {
+        expect(args.data.privacyConsentVersion).toBe('2026-12-27');
+        expect(args.data.privacyConsentAt.getTime()).toBeGreaterThanOrEqual(antes);
+      }
+    });
+
+    it('sin aceptación no inventa una fecha', async () => {
+      await service.registerStudents(dtoBase);
+
+      const { data } = mockTx.user.create.mock.calls[0][0];
+      expect(data.privacyConsentAt).toBeUndefined();
+      expect(data.privacyConsentVersion).toBeUndefined();
+    });
+
+    it('rechaza una versión que no sea una fecha', async () => {
+      const pipe = new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true });
+      const validar = (privacyConsentVersion: string) =>
+        pipe.transform(
+          { ...dtoBase, privacyConsentVersion },
+          { type: 'body', metatype: RegisterStudentsDto },
+        );
+
+      await expect(validar('cualquier cosa')).rejects.toThrow(BadRequestException);
+      await expect(validar('2026-12-27')).resolves.toBeDefined();
+    });
+  });
+
   // ─── Consentimiento del resumen semanal ────────────────────────────────────
 
   describe('consentimiento del resumen semanal', () => {
