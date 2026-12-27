@@ -209,7 +209,7 @@ function VideoSlide({ slide, forPdf }: { slide: Slide; forPdf: boolean }) {
           <div className="tsl-video-frame">
             <iframe
               key={current.youtubeId}
-              src={`https://www.youtube.com/embed/${current.youtubeId}`}
+              src={`https://www.youtube-nocookie.com/embed/${current.youtubeId}`}
               title={current.title}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen

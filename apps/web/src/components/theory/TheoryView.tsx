@@ -222,7 +222,7 @@ function VideoLesson({ lesson }: { lesson: TheoryLesson }) {
         <iframe
           key={current.youtubeId}
           style={s.videoIframe}
-          src={`https://www.youtube.com/embed/${current.youtubeId}`}
+          src={`https://www.youtube-nocookie.com/embed/${current.youtubeId}`}
           title={current.title}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen

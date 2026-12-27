@@ -203,6 +203,20 @@ export class AdminUsersService {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) throw new NotFoundException('Usuario no encontrado');
     await this.prisma.user.delete({ where: { id: userId } });
+
+    // La suscripción al resumen no cuelga de ningún alumno, así que el borrado en
+    // cascada no la alcanza: sin esto el email de la familia se quedaría guardado
+    // después de irse el último hijo.
+    if (user.guardianEmail) {
+      const siblings = await this.prisma.user.count({
+        where: { guardianEmail: user.guardianEmail },
+      });
+      if (siblings === 0) {
+        await this.prisma.guardianSubscription.deleteMany({
+          where: { email: user.guardianEmail },
+        });
+      }
+    }
     return { message: 'Usuario eliminado correctamente' };
   }
 

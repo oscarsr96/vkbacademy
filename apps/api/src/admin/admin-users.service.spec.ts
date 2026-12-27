@@ -20,6 +20,7 @@ describe('AdminUsersService', () => {
       count: jest.Mock;
     };
     aiUsage: { groupBy: jest.Mock };
+    guardianSubscription: { deleteMany: jest.Mock };
     enrollment: {
       findMany: jest.Mock;
       upsert: jest.Mock;
@@ -54,6 +55,7 @@ describe('AdminUsersService', () => {
         count: jest.fn(),
       },
       aiUsage: { groupBy: jest.fn() },
+      guardianSubscription: { deleteMany: jest.fn() },
       enrollment: {
         findMany: jest.fn(),
         upsert: jest.fn(),
@@ -326,6 +328,30 @@ describe('AdminUsersService', () => {
       const result = await service.deleteUser('user-1');
 
       expect(result.message).toBeDefined();
+    });
+
+    it('al borrar al último hijo, borra también el email de la familia de los envíos', async () => {
+      const hijo = { ...fakeUser, guardianEmail: 'padre@example.com' };
+      mockPrisma.user.findUnique.mockResolvedValue(hijo);
+      mockPrisma.user.delete.mockResolvedValue(hijo);
+      mockPrisma.user.count.mockResolvedValue(0);
+
+      await service.deleteUser('user-1');
+
+      expect(mockPrisma.guardianSubscription.deleteMany).toHaveBeenCalledWith({
+        where: { email: 'padre@example.com' },
+      });
+    });
+
+    it('si queda un hermano, la familia conserva su resumen semanal', async () => {
+      const hijo = { ...fakeUser, guardianEmail: 'padre@example.com' };
+      mockPrisma.user.findUnique.mockResolvedValue(hijo);
+      mockPrisma.user.delete.mockResolvedValue(hijo);
+      mockPrisma.user.count.mockResolvedValue(1);
+
+      await service.deleteUser('user-1');
+
+      expect(mockPrisma.guardianSubscription.deleteMany).not.toHaveBeenCalled();
     });
   });
 

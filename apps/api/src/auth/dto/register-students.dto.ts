@@ -4,6 +4,7 @@ import {
   IsEmail,
   IsOptional,
   IsString,
+  Matches,
   MaxLength,
   MinLength,
   ArrayMaxSize,
@@ -49,6 +50,15 @@ export class RegisterStudentsDto {
   @IsOptional()
   @IsBoolean()
   guardianDigestConsent?: boolean;
+
+  /**
+   * Versión (fecha) de la política de privacidad que la familia tenía delante al
+   * aceptarla. La manda la web porque es ella quien muestra el texto. Opcional
+   * mientras haya en producción una web que todavía no la envía.
+   */
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Versión de la política de privacidad no válida' })
+  privacyConsentVersion?: string;
 
   /** Obligatorio: sin academia el alumno no sería visible para ningún admin. */
   @IsString({ message: 'Debes indicar la academia' })

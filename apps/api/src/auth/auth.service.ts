@@ -92,6 +92,12 @@ export class AuthService {
     // 4. Hash independiente por alumno
     const passwordHashes = await Promise.all(dto.students.map((s) => bcrypt.hash(s.password, 10)));
 
+    // Prueba de la aceptación: cuándo y qué texto. Va en cada alumno, así que se
+    // borra con su cuenta.
+    const privacyConsent = dto.privacyConsentVersion
+      ? { privacyConsentAt: new Date(), privacyConsentVersion: dto.privacyConsentVersion }
+      : {};
+
     // 5. Todos los hermanos o ninguno
     const created = await this.prisma
       .$transaction((tx) =>
@@ -104,6 +110,7 @@ export class AuthService {
                 name: studentDto.name,
                 role: 'STUDENT',
                 guardianEmail: dto.guardianEmail,
+                ...privacyConsent,
                 schoolYearId: studentDto.schoolYearId,
                 academyMembers: { create: { academyId } },
               },
