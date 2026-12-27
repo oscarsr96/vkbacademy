@@ -70,6 +70,13 @@ describe('certificatePdf', () => {
     expect(textoEscrito()).not.toMatch(/\p{Extended_Pictographic}/u);
   });
 
+  it('manda a verificar a la dirección desde la que se sirve la app, no a un dominio ajeno', async () => {
+    await downloadCertificatePdf(cert);
+
+    expect(textoEscrito()).toContain(`Verifica en ${window.location.host}/verify`);
+    expect(textoEscrito()).not.toContain('vkbacademy.com');
+  });
+
   it('descarga igual si el logo no se puede cargar', async () => {
     globalThis.fetch = vi.fn(() => Promise.reject(new Error('sin red'))) as unknown as typeof fetch;
 

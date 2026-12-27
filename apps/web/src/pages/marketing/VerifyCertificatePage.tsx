@@ -14,7 +14,7 @@ const TYPE_LABELS: Record<string, string> = {
 /**
  * Verificación pública de un certificado.
  *
- * El PDF imprime "Verifica en vkbacademy.com/verify" y hasta ahora esa ruta no
+ * El PDF imprime "Verifica en <dirección de la app>/verify" y hasta ahora esa ruta no
  * existía: quien seguía la instrucción encontraba un 404, justo en la única
  * parte del certificado dirigida a alguien de fuera del club.
  *
