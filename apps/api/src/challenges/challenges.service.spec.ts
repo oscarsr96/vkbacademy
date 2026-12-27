@@ -1004,6 +1004,18 @@ describe('ChallengesService', () => {
       expect(res.entries.map((e) => e.name)).not.toContain('Cola');
     });
 
+    it('no manda los apellidos de los compañeros', async () => {
+      mockPrisma.user.findMany.mockResolvedValue([
+        { id: 'u-yo', name: 'Yo Mismo', avatarUrl: null },
+        { id: 'u-lucia', name: 'Lucía García López', avatarUrl: null },
+      ]);
+
+      const res = await service.getLeaderboard('u-yo', 'ac-1');
+
+      expect(res.entries.map((e) => e.name)).toContain('Lucía G.');
+      expect(JSON.stringify(res)).not.toMatch(/García|López/);
+    });
+
     it('no revela el puesto ni cuánta gente hay: la respuesta no los trae', async () => {
       const res = (await service.getLeaderboard('u-yo', 'academy1')) as unknown as Record<
         string,
