@@ -412,6 +412,39 @@ describe('AuthService', () => {
       expect(notifications().sendGuardianPasswordReset).not.toHaveBeenCalled();
     });
 
+    it.each(['superadmin@vkbacademy.com', 'Admin@VKBAcademy.com', 'admin@cboscar.com'])(
+      'no manda el enlace a %s: el dominio no es nuestro',
+      async (email) => {
+        mockPrisma.user.findUnique.mockResolvedValue({
+          ...fakeUser,
+          email,
+          username: 'super-admin',
+          guardianEmail: null,
+        });
+
+        expect(await service.forgotPassword(email)).toEqual(respuesta);
+        expect(await service.forgotPassword('super-admin')).toEqual(respuesta);
+        expect(notifications().sendPasswordReset).not.toHaveBeenCalled();
+        expect(notifications().sendGuardianPasswordReset).not.toHaveBeenCalled();
+      },
+    );
+
+    it('alumno con un email de un dominio ajeno: el enlace va a su familia', async () => {
+      mockPrisma.user.findUnique.mockResolvedValue({
+        ...fakeUser,
+        email: 'juan@vkbacademy.com',
+        username: 'juan-garcia',
+        guardianEmail: 'madre@familia.es',
+      });
+
+      await service.forgotPassword('juan-garcia');
+
+      expect(notifications().sendPasswordReset).not.toHaveBeenCalled();
+      expect(notifications().sendGuardianPasswordReset).toHaveBeenCalledWith(
+        expect.objectContaining({ guardianEmail: 'madre@familia.es' }),
+      );
+    });
+
     it('identificador desconocido: misma respuesta y ningún envío (no revela cuentas)', async () => {
       mockPrisma.user.findUnique.mockResolvedValue(null);
 
