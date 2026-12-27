@@ -193,8 +193,7 @@ export default function AdminUsersPage() {
             return b.currentDailyStreak - a.currentDailyStreak || b.totalPoints - a.totalPoints;
           }
           if (sortBy === 'coste') {
-            // A igualdad de importe (con Gemini gratis, casi siempre 0) manda
-            // el consumo real: los tokens
+            // A igualdad de importe manda el consumo real: los tokens
             return (
               (b.aiCost?.totalUsd ?? 0) - (a.aiCost?.totalUsd ?? 0) ||
               (b.aiCost?.totalTokens ?? 0) - (a.aiCost?.totalTokens ?? 0)
@@ -384,9 +383,9 @@ function ActivityCell({ user }: { user: AdminUser }) {
 /**
  * Coste estimado de IA del usuario.
  *
- * El importe manda, pero se acompaña de los tokens porque hoy el proveedor
- * primario (Gemini) es gratuito: casi todo el consumo sale a 0,00 $ y sin los
- * tokens la columna parecería rota en vez de barata. El desglose por origen
+ * El importe manda, pero se acompaña de los tokens porque los
+ * importes por alumno son céntimos: sin ellos la columna parecería rota en vez
+ * de barata. El desglose por origen
  * —cursos, exámenes, tutor— va en el tooltip para no ensanchar la tabla.
  */
 function AiCostCell({ user }: { user: AdminUser }) {
