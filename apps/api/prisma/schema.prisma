@@ -81,6 +81,12 @@ model User {
   /// Email de contacto del padre o la madre. No crea cuenta (fase 2).
   guardianEmail String?
 
+  /// Cuándo aceptó la familia la política de privacidad y qué versión (la fecha
+  /// del texto). Null en las cuentas anteriores a que existiera y en las que da
+  /// de alta un admin.
+  privacyConsentAt      DateTime?
+  privacyConsentVersion String?
+
   // Nivel educativo (solo relevante para STUDENTs)
   schoolYearId String?
   schoolYear   SchoolYear? @relation(fields: [schoolYearId], references: [id])

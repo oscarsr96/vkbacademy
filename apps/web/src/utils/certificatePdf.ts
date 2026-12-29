@@ -222,7 +222,11 @@ export async function downloadCertificatePdf(cert: Certificate) {
   doc.setFont('helvetica', 'normal');
   setColor(doc, 'text', MUTED);
   doc.text('VKB Academy — Certificado Digital', margin, PAGE_H - 4.5);
-  doc.text('Verifica en vkbacademy.com/verify', PAGE_W - margin, PAGE_H - 4.5, { align: 'right' });
+  // La dirección desde la que se descarga: es donde vive /verify. Escribirla a mano
+  // mandaba a vkbacademy.com, un dominio que no es del club.
+  doc.text(`Verifica en ${window.location.host}/verify`, PAGE_W - margin, PAGE_H - 4.5, {
+    align: 'right',
+  });
 
   // ── Guardar ────────────────────────────────────────────────────────────────
   const slug = cert.scopeTitle

@@ -41,6 +41,17 @@ export type AuthResponse = AuthTokens & {
   };
 };
 
+/**
+ * Dominios de las cuentas de ejemplo (superadmin@…, admin@…) que no son nuestros.
+ * Esas cuentas existen en producción: mandar ahí el enlace de restablecer se lo
+ * entregaría al dueño del dominio, y con él la cuenta.
+ */
+const FOREIGN_EMAIL_DOMAINS = ['vkbacademy.com', 'cboscar.com'];
+
+function isForeignDomain(email: string): boolean {
+  return FOREIGN_EMAIL_DOMAINS.includes(email.split('@').pop()!.trim().toLowerCase());
+}
+
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
@@ -92,6 +103,12 @@ export class AuthService {
     // 4. Hash independiente por alumno
     const passwordHashes = await Promise.all(dto.students.map((s) => bcrypt.hash(s.password, 10)));
 
+    // Prueba de la aceptación: cuándo y qué texto. Va en cada alumno, así que se
+    // borra con su cuenta.
+    const privacyConsent = dto.privacyConsentVersion
+      ? { privacyConsentAt: new Date(), privacyConsentVersion: dto.privacyConsentVersion }
+      : {};
+
     // 5. Todos los hermanos o ninguno
     const created = await this.prisma
       .$transaction((tx) =>
@@ -104,6 +121,7 @@ export class AuthService {
                 name: studentDto.name,
                 role: 'STUDENT',
                 guardianEmail: dto.guardianEmail,
+                ...privacyConsent,
                 schoolYearId: studentDto.schoolYearId,
                 academyMembers: { create: { academyId } },
               },
@@ -250,7 +268,7 @@ export class AuthService {
       .split(',')[0];
     const resetUrl = `${frontendUrl}/reset-password?token=${token}`;
 
-    if (user.email) {
+    if (user.email && !isForeignDomain(user.email)) {
       void this.notifications.sendPasswordReset({ email: user.email, name: user.name, resetUrl });
     } else if (user.guardianEmail && user.username) {
       void this.notifications.sendGuardianPasswordReset({
