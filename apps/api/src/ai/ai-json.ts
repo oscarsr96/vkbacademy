@@ -3,8 +3,7 @@ import type { AiUsageContext } from './ai-usage.service';
 //
 // Los LLM a veces devuelven JSON imperfecto: envuelto en ```fences```, con
 // prosa antes/después, o con errores de sintaxis estocásticos (típicamente una
-// comilla sin escapar a media cadena). El modo JSON de Gemini es válido por
-// construcción, pero el fallback de Haiku no garantiza nada. Aquí:
+// comilla sin escapar a media cadena). Aquí:
 //
 //  - `extractJsonText` localiza el primer valor JSON balanceado, ignorando
 //    fences y prosa.

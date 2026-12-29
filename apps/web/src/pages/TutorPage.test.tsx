@@ -15,4 +15,11 @@ describe('TutorPage', () => {
     expect(screen.getByText(/sube la foto de un ejercicio/i)).toBeInTheDocument();
     expect(screen.getByTestId('tutor-chat')).toBeInTheDocument();
   });
+
+  it('avisa de que responde una IA y de que no se compartan datos personales', () => {
+    render(<TutorPage />);
+
+    expect(screen.getByText(/inteligencia artificial, no una persona/i)).toBeInTheDocument();
+    expect(screen.getByText(/datos personales/i)).toBeInTheDocument();
+  });
 });

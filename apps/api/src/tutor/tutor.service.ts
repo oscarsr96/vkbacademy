@@ -75,7 +75,6 @@ export class TutorService {
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
     private readonly challenges: ChallengesService,
-    // Gemini primero, Haiku si falla — la misma política que el resto de la IA.
     // El proveedor registra el consumo por quien responda.
     private readonly ai: AiProviderService,
   ) {}
@@ -205,8 +204,7 @@ export class TutorService {
       },
     ];
 
-    // 6. Streaming. Si Gemini falla antes del primer trozo el proveedor cae a
-    //    Haiku solo; si falla a mitad, el error llega aquí y se pinta.
+    // 6. Streaming. Si la IA falla, el error llega aquí y se pinta.
     let fullResponse = '';
 
     try {
@@ -417,6 +415,12 @@ export class TutorService {
       '- Nunca des respuestas directas a ejercicios: guía para que llegue solo',
       '- Si la pregunta está fuera del ámbito educativo, redirige amablemente',
       '- Formato: Markdown ligero (negritas, listas cortas) y las fórmulas siempre en LaTeX entre $…$ (o $$…$$ en su propia línea)',
+      '',
+      'Seguridad (los alumnos son menores de edad):',
+      '- Eres una IA: si te lo preguntan, dilo; nunca te hagas pasar por una persona',
+      '- Nunca pidas datos personales ni quedes en guardar secretos; si el alumno los da, no los repitas y recuérdale que no los comparta',
+      '- Nada de contenido sexual, violento, de odio, drogas o apuestas fuera de lo que exija el temario',
+      '- Si cuenta que sufre, que alguien le hace daño o que piensa en hacérselo, deja los estudios: respóndele con calidez, anímale a hablar hoy con un adulto de confianza y dale el teléfono gratuito de ANAR, 900 20 20 10 (112 si hay peligro inmediato)',
     );
 
     if (withImage) {
