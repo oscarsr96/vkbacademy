@@ -83,7 +83,7 @@ export default function PricingPage() {
           <h1 className="lp-display">
             La mejor formación del club.
             <br />
-            <em>Por 15 € al mes.</em>
+            <em>El club te informa del precio.</em>
           </h1>
           <p className="lp-lead">
             Tu hijo/a accede a todos los cursos, lecciones interactivas y exámenes del club. Tú lo
@@ -97,7 +97,7 @@ export default function PricingPage() {
         <div className="lp-shell">
           <SectionHead
             index="01"
-            kicker="Suscripción mensual"
+            kicker="El plan"
             title="Un único plan."
             accent="Sin permanencia."
           />
@@ -106,16 +106,11 @@ export default function PricingPage() {
             <article className="lp-plan lp-plan-featured">
               <div className="lp-plan-head">
                 <span className="lp-plan-name">Plan único</span>
-                <span className="lp-plan-badge">Más popular</span>
               </div>
 
-              <p className="lp-plan-price">
-                <span className="lp-plan-amount">15</span>
-                <span className="lp-plan-unit">€ al mes por alumno</span>
-              </p>
-
               <p className="lp-text">
-                Acceso completo a toda la plataforma. Sin permanencia, cancela cuando quieras.
+                Acceso completo a toda la plataforma. El club te informa del precio antes de que pagues
+                nada: crear la cuenta no genera ningún cobro.
               </p>
 
               <ul className="lp-plan-list">
@@ -141,10 +136,10 @@ export default function PricingPage() {
                 </p>
               </div>
               <div className="pr-aside-item">
-                <h3 className="lp-item-title">Contenido del club</h3>
+                <h3 className="lp-item-title">De dónde sale el contenido</h3>
                 <p className="lp-text">
-                  Todo el contenido lo crean y actualizan los propios profesores de Vallekas
-                  Basket. No es material genérico: es la metodología real del club.
+                  El temario sigue el currículo de la Comunidad de Madrid. Los apuntes, ejercicios y
+                  exámenes se generan con inteligencia artificial a partir de él.
                 </p>
               </div>
               <div className="pr-aside-item">

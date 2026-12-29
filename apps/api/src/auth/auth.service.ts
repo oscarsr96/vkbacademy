@@ -105,9 +105,10 @@ export class AuthService {
 
     // Prueba de la aceptación: cuándo y qué texto. Va en cada alumno, así que se
     // borra con su cuenta.
-    const privacyConsent = dto.privacyConsentVersion
-      ? { privacyConsentAt: new Date(), privacyConsentVersion: dto.privacyConsentVersion }
-      : {};
+    const privacyConsent = {
+      privacyConsentAt: new Date(),
+      privacyConsentVersion: dto.privacyConsentVersion,
+    };
 
     // 5. Todos los hermanos o ninguno
     const created = await this.prisma

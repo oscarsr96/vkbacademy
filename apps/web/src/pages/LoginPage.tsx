@@ -205,6 +205,15 @@ export default function LoginPage() {
               Regístrate
             </Link>
           </p>
+          <p style={s.footerText}>
+            <Link to="/privacidad" style={s.footerMuted}>
+              Privacidad
+            </Link>
+            <span style={s.footerMuted}> · </span>
+            <Link to="/aviso-legal" style={s.footerMuted}>
+              Aviso legal
+            </Link>
+          </p>
         </div>
       </div>
     </div>

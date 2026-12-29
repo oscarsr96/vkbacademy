@@ -23,6 +23,8 @@ export interface RegisterStudentsPayload {
   academySlug: string;
   /** Consentimiento explícito para el resumen semanal a la familia. */
   guardianDigestConsent: boolean;
+  /** Versión de los textos legales que la familia ha aceptado (`LEGAL_VERSION`). */
+  privacyConsentVersion: string;
   students: NewStudentPayload[];
 }
 
