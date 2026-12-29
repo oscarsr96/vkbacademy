@@ -40,7 +40,7 @@ const mockConfig = {
 
 /**
  * El proveedor de IA se mockea entero: el tutor solo consume `streamChat`, un
- * generador async de trozos de texto. Quién responde (Gemini o Haiku) y la
+ * generador async de trozos de texto. La llamada y la
  * contabilidad de tokens son asunto del proveedor y se prueban en su spec.
  */
 const streamOf = (...chunks: string[]) =>
@@ -330,6 +330,16 @@ describe('TutorService', () => {
       const { system } = mockAi.streamChat.mock.calls[0][0];
       expect(system).toMatch(/Markdown/);
       expect(system).toMatch(/\$…\$/);
+    });
+
+    it('trata al alumno como menor: sin datos personales y con salida hacia un adulto', async () => {
+      await service.streamChat(userId, dto, mockRes);
+
+      const { system } = mockAi.streamChat.mock.calls[0][0];
+      expect(system).toMatch(/menores de edad/);
+      expect(system).toMatch(/nunca pidas datos personales/i);
+      expect(system).toContain('900 20 20 10');
+      expect(system).toMatch(/eres una IA/i);
     });
 
     describe('practicar este tema (#141)', () => {

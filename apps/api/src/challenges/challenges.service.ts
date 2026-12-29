@@ -2,6 +2,7 @@ import { MERCH_CATALOG } from '@vkbacademy/shared';
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { ChallengeCadence, ChallengeType, Prisma, Role } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
+import { shortName } from './short-name';
 import { ActivityService } from '../activity/activity.service';
 import {
   isoWeek,
@@ -594,7 +595,7 @@ export class ChallengesService {
       // Sin `position` ni `total`: el cliente no puede reconstruir el puesto
       entries: ranked.slice(from, to).map((st) => ({
         userId: st.id,
-        name: st.name,
+        name: shortName(st.name),
         avatarUrl: st.avatarUrl,
         points: st.points,
         isMe: st.id === userId,

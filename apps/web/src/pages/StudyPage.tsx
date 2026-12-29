@@ -453,9 +453,8 @@ export default function StudyPage() {
               >
                 <button
                   type="button"
-                  onClick={() => {
-                    if (window.confirm(`¿Borrar "${p.title}"?`)) removePlan.mutate(p.id);
-                  }}
+                  onClick={() => removePlan.mutate({ id: p.id, title: p.title })}
+                  disabled={removePlan.isPending}
                   style={s.deleteBtn}
                   aria-label="Borrar curso"
                 >

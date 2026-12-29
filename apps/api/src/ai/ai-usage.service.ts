@@ -11,7 +11,7 @@ export interface AiUsageContext {
 
 /** Consumo devuelto por el proveedor tras una llamada. */
 export interface AiCallUsage {
-  provider: 'gemini' | 'haiku';
+  provider: 'haiku';
   model: string;
   inputTokens: number;
   outputTokens: number;
@@ -24,45 +24,30 @@ interface ProviderPrice {
 }
 
 /**
- * Tarifas por defecto.
- *
- * Haiku 4.5: $1 entrada / $5 salida por millón (tarifa de lista de Anthropic).
- * Gemini: 0 porque hoy es el proveedor gratuito del proyecto (CLAUDE.md §9).
- * El coste registrado es el que paga el club, no uno hipotético: por eso los
- * tokens se guardan igual aunque el importe salga a cero — son la señal real
- * de consumo mientras el plan siga siendo gratis.
- *
- * Si Google empieza a cobrar, se ajusta por entorno sin tocar código.
+ * Tarifa por defecto de Haiku 4.5, la de lista de Anthropic: $1 entrada / $5
+ * salida por millón. Se ajusta por entorno sin tocar código. Las filas antiguas
+ * de `AiUsage` con provider "gemini" ya llevan su coste calculado.
  */
-const DEFAULT_PRICES: Record<'gemini' | 'haiku', ProviderPrice> = {
-  gemini: { inputPerMillionUsd: 0, outputPerMillionUsd: 0 },
-  haiku: { inputPerMillionUsd: 1, outputPerMillionUsd: 5 },
-};
+const DEFAULT_PRICE: ProviderPrice = { inputPerMillionUsd: 1, outputPerMillionUsd: 5 };
 
 const MICRO_USD = 1_000_000;
 
 @Injectable()
 export class AiUsageService {
   private readonly logger = new Logger(AiUsageService.name);
-  private readonly prices: Record<'gemini' | 'haiku', ProviderPrice>;
+  private readonly price: ProviderPrice;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly config: ConfigService,
   ) {
-    this.prices = {
-      gemini: {
-        inputPerMillionUsd: this.price('AI_PRICE_GEMINI_INPUT_USD', 0),
-        outputPerMillionUsd: this.price('AI_PRICE_GEMINI_OUTPUT_USD', 0),
-      },
-      haiku: {
-        inputPerMillionUsd: this.price('AI_PRICE_HAIKU_INPUT_USD', 1),
-        outputPerMillionUsd: this.price('AI_PRICE_HAIKU_OUTPUT_USD', 5),
-      },
+    this.price = {
+      inputPerMillionUsd: this.rate('AI_PRICE_HAIKU_INPUT_USD', DEFAULT_PRICE.inputPerMillionUsd),
+      outputPerMillionUsd: this.rate('AI_PRICE_HAIKU_OUTPUT_USD', DEFAULT_PRICE.outputPerMillionUsd),
     };
   }
 
-  private price(key: string, fallback: number): number {
+  private rate(key: string, fallback: number): number {
     const raw = this.config.get(key);
     const parsed = Number(raw);
     return raw === undefined || raw === '' || Number.isNaN(parsed) ? fallback : parsed;
@@ -70,10 +55,9 @@ export class AiUsageService {
 
   /** Coste estimado en microdólares (entero) de una llamada. */
   estimateMicroUsd(usage: AiCallUsage): number {
-    const price = this.prices[usage.provider] ?? DEFAULT_PRICES[usage.provider];
     const usd =
-      (usage.inputTokens / 1_000_000) * price.inputPerMillionUsd +
-      (usage.outputTokens / 1_000_000) * price.outputPerMillionUsd;
+      (usage.inputTokens / 1_000_000) * this.price.inputPerMillionUsd +
+      (usage.outputTokens / 1_000_000) * this.price.outputPerMillionUsd;
     return Math.round(usd * MICRO_USD);
   }
 

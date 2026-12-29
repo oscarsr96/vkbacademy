@@ -161,7 +161,7 @@ describe('AdminUsersPage — columna de coste de IA', () => {
 
     const fila = within((await screen.findByText('Ana')).closest('tr')!);
     expect(fila.getByText('$2.00')).toBeInTheDocument();
-    // Los tokens acompañan al importe: con Gemini gratis casi todo sale a 0 $
+    // Los tokens acompañan al importe: los importes por alumno son céntimos
     expect(fila.getByText('12.345 tok')).toBeInTheDocument();
   });
 

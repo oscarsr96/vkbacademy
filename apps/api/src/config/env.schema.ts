@@ -63,21 +63,13 @@ export const envValidationSchema = Joi.object({
     .pattern(/^(?:[^<>]+\s*<[^@<>\s]+@[^@<>\s]+>|[^@<>\s]+@[^@<>\s]+)$/)
     .default('VKB Academy <info@vallekasbasket.com>'),
 
-  // ── IA (generación de cursos) ───────────────────────────────────────────────
-  // Gemini Flash (primary, gratis) + Claude Haiku (fallback, pago)
-  GEMINI_API_KEY: Joi.string().allow('').optional(),
+  // ── IA ───────────────────────────────────────────────────────────────────────
+  // Solo Anthropic (Claude Haiku): ver AiProviderService.
   ANTHROPIC_API_KEY: Joi.string().allow('').optional(),
-  AI_PROVIDER: Joi.string().valid('gemini', 'haiku', 'auto').default('auto'),
-  // Modelo de Gemini. Sin valor usa el pinneado en AiProviderService. No pongas
-  // un alias "-latest": Google los repunta sin avisar y con ellos cambia la
-  // semántica del thinking, que es lo que tumbó la generación en agosto de 2026.
-  GEMINI_MODEL: Joi.string().allow('').optional(),
-  // Timeout por llamada a Gemini/Haiku (ms). Evita que una IA colgada bloquee la request HTTP.
+  // Timeout por llamada (ms). Evita que una IA colgada bloquee la request HTTP.
   AI_TIMEOUT_MS: Joi.number().integer().min(1000).default(60000),
   // Tarifas para estimar el coste de IA por alumno. Dólares por millón de
-  // tokens; los defaults viven en AiUsageService (Haiku 1/5, Gemini 0).
-  AI_PRICE_GEMINI_INPUT_USD: Joi.number().min(0).optional(),
-  AI_PRICE_GEMINI_OUTPUT_USD: Joi.number().min(0).optional(),
+  // tokens; los defaults viven en AiUsageService (1/5).
   AI_PRICE_HAIKU_INPUT_USD: Joi.number().min(0).optional(),
   AI_PRICE_HAIKU_OUTPUT_USD: Joi.number().min(0).optional(),
   // Cupo diario de preguntas al tutor por alumno (default en TutorService).

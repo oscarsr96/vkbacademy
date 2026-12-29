@@ -17,6 +17,11 @@ export default function TutorPage() {
       <div style={styles.chatCard}>
         <TutorChat autoFocus />
       </div>
+
+      <p style={styles.aiNotice}>
+        Te responde una inteligencia artificial, no una persona, y puede equivocarse. No escribas
+        ni fotografíes datos personales: nombres, teléfonos, direcciones o caras.
+      </p>
     </div>
   );
 }
@@ -29,6 +34,12 @@ const styles: Record<string, React.CSSProperties> = {
     display: 'flex',
     flexDirection: 'column',
     gap: 24,
+  },
+  aiNotice: {
+    margin: 0,
+    fontSize: '0.875rem',
+    lineHeight: 1.5,
+    color: 'var(--color-text-muted)',
   },
   chatCard: {
     // Altura fija en viewport: el hilo hace scroll dentro, no la página.

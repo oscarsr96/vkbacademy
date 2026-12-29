@@ -41,6 +41,17 @@ export type AuthResponse = AuthTokens & {
   };
 };
 
+/**
+ * Dominios de las cuentas de ejemplo (superadmin@…, admin@…) que no son nuestros.
+ * Esas cuentas existen en producción: mandar ahí el enlace de restablecer se lo
+ * entregaría al dueño del dominio, y con él la cuenta.
+ */
+const FOREIGN_EMAIL_DOMAINS = ['vkbacademy.com', 'cboscar.com'];
+
+function isForeignDomain(email: string): boolean {
+  return FOREIGN_EMAIL_DOMAINS.includes(email.split('@').pop()!.trim().toLowerCase());
+}
+
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
@@ -258,7 +269,7 @@ export class AuthService {
       .split(',')[0];
     const resetUrl = `${frontendUrl}/reset-password?token=${token}`;
 
-    if (user.email) {
+    if (user.email && !isForeignDomain(user.email)) {
       void this.notifications.sendPasswordReset({ email: user.email, name: user.name, resetUrl });
     } else if (user.guardianEmail && user.username) {
       void this.notifications.sendGuardianPasswordReset({
