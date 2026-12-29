@@ -1,3 +1,10 @@
+/**
+ * Tienda abierta o cerrada. Cerrada no aparece en ningún sitio (menú del alumno,
+ * «Canjes» del admin, páginas públicas) y la API rechaza los canjes. Los puntos se
+ * siguen ganando y se conservan. Para abrirla, basta con ponerlo a `true`.
+ */
+export const SHOP_ENABLED: boolean = false;
+
 // Catálogo de la tienda. Lo pinta la web y lo cobra la API: el precio de un canje
 // sale SIEMPRE de aquí, nunca de la petición del cliente.
 export interface MerchItem {

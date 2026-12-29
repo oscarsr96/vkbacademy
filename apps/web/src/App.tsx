@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './store/auth.store';
-import { Role } from '@vkbacademy/shared';
+import { Role, SHOP_ENABLED } from '@vkbacademy/shared';
 
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
@@ -158,7 +158,10 @@ export default function App() {
 
           {/* Fase 7 — Retos/Gamificación */}
           <Route path="challenges" element={<ChallengesPage />} />
-          <Route path="shop" element={<ShopPage />} />
+          <Route
+            path="shop"
+            element={SHOP_ENABLED ? <ShopPage /> : <Navigate to="/challenges" replace />}
+          />
 
           {/* Fase 8 — Exámenes */}
           <Route path="exam" element={<ExamPage />} />
@@ -221,7 +224,7 @@ export default function App() {
             path="admin/redemptions"
             element={
               <AdminRoute>
-                <AdminRedemptionsPage />
+                {SHOP_ENABLED ? <AdminRedemptionsPage /> : <Navigate to="/admin" replace />}
               </AdminRoute>
             }
           />

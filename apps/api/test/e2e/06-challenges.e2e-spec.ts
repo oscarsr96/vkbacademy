@@ -1,3 +1,4 @@
+import { SHOP_ENABLED } from '@vkbacademy/shared';
 import {
   createApp,
   closeApp,
@@ -88,7 +89,7 @@ describe('Challenges — /challenges', () => {
 
   // ─── POST /challenges/redeem ───────────────────────────────────────────────
 
-  describe('POST /challenges/redeem', () => {
+  (SHOP_ENABLED ? describe : describe.skip)('POST /challenges/redeem', () => {
     it('devuelve 400 si el alumno no tiene suficientes puntos', async () => {
       // El student recién registrado tiene 0 puntos
       const res = await authPost('/challenges/redeem', studentToken, {

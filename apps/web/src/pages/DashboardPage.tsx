@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/auth.store';
-import { Role } from '@vkbacademy/shared';
+import { Role, SHOP_ENABLED } from '@vkbacademy/shared';
 import { useChallengeSummary, useMyChallenges } from '../hooks/useChallenges';
 import { useRecentLessons } from '../hooks/useCourses';
 import { useMyCertificates } from '../hooks/useCertificates';
@@ -40,7 +40,9 @@ export default function DashboardPage() {
           {
             icon: 'trophy',
             label: 'Retos',
-            desc: 'Suma puntos y canjéalos por premios',
+            desc: SHOP_ENABLED
+              ? 'Suma puntos y canjéalos por premios'
+              : 'Suma puntos y gana insignias',
             to: '/challenges',
           },
         ]

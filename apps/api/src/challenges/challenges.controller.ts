@@ -1,5 +1,6 @@
 import {
   Controller,
+  ForbiddenException,
   Get,
   Post,
   Body,
@@ -8,6 +9,7 @@ import {
   HttpException,
   InternalServerErrorException,
 } from '@nestjs/common';
+import { SHOP_ENABLED } from '@vkbacademy/shared';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { AcademyGuard } from '../auth/guards/academy.guard';
 import { CurrentAcademy } from '../auth/decorators/current-academy.decorator';
@@ -48,6 +50,8 @@ export class ChallengesController {
     @Body() dto: RedeemItemDto,
     @CurrentAcademy() academyId: string | null,
   ) {
+    if (!SHOP_ENABLED) throw new ForbiddenException('La tienda está cerrada por ahora');
+
     try {
       return await this.challengesService.redeemItem(req.user.id, dto.itemId, academyId);
     } catch (err: unknown) {

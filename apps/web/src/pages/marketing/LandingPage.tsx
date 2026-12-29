@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { SHOP_ENABLED } from '@vkbacademy/shared';
 import { LP_SHARED_CSS, SectionHead } from './LpSystem';
 
 // ── Datos de la página ────────────────────────────────────────────────────────
@@ -60,7 +61,9 @@ const FEATURES = (club: string) => [
   },
   {
     title: 'Puntos por cada sesión',
-    description: 'Lo que estudias suma. Lo que suma se canjea por material del club.',
+    description: SHOP_ENABLED
+      ? 'Lo que estudias suma. Lo que suma se canjea por material del club.'
+      : 'Lo que estudias suma puntos, rachas e insignias.',
   },
 ];
 
@@ -93,7 +96,7 @@ const PLAN_ITEMS = [
   'Todo el temario de su curso',
   'Apuntes, ejercicios y exámenes de cualquier tema',
   'Tutor de IA para resolver dudas',
-  'Certificados, retos y premios del club',
+  SHOP_ENABLED ? 'Certificados, retos y premios del club' : 'Certificados, retos e insignias',
 ];
 
 const FAMILY = [
@@ -301,36 +304,38 @@ export default function LandingPage({ clubName = 'Vallekas Basket' }: { clubName
       </section>
 
       {/* ═══ RECOMPENSAS ═══ */}
-      <section className="lp-block lp-merch">
-        <div className="lp-shell">
-          <SectionHead
-            index="05"
-            kicker="Recompensas"
-            title="El esfuerzo suma."
-            accent="Y se canjea."
-          />
+      {SHOP_ENABLED && (
+        <section className="lp-block lp-merch">
+          <div className="lp-shell">
+            <SectionHead
+              index="05"
+              kicker="Recompensas"
+              title="El esfuerzo suma."
+              accent="Y se canjea."
+            />
 
-          <table className="lp-table">
-            <tbody>
-              {MERCH.map((item) => (
-                <tr key={item.name}>
-                  <th scope="row">{item.name}</th>
-                  <td>{item.pts.toLocaleString('es-ES')} pts</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="lp-table-note">
-            Los puntos se ganan completando sesiones, exámenes y rachas semanales.
-          </p>
-        </div>
-      </section>
+            <table className="lp-table">
+              <tbody>
+                {MERCH.map((item) => (
+                  <tr key={item.name}>
+                    <th scope="row">{item.name}</th>
+                    <td>{item.pts.toLocaleString('es-ES')} pts</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="lp-table-note">
+              Los puntos se ganan completando sesiones, exámenes y rachas semanales.
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* ═══ FAMILIAS Y PRECIO ═══ */}
-      <section className="lp-block lp-block-alt">
+      <section className={SHOP_ENABLED ? 'lp-block lp-block-alt' : 'lp-block'}>
         <div className="lp-shell">
           <SectionHead
-            index="06"
+            index={SHOP_ENABLED ? '06' : '05'}
             kicker="Para las familias"
             title="Lo que hace tu hijo/a."
             accent="Y lo que recibes."

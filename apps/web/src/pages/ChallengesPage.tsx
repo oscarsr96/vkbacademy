@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SHOP_ENABLED } from '@vkbacademy/shared';
 import { Link } from 'react-router-dom';
 import { useLeaderboard, useMyChallenges } from '../hooks/useChallenges';
 import type { ChallengeWithProgress, LeaderboardEntry } from '../api/challenges.api';
@@ -334,22 +335,24 @@ export default function ChallengesPage() {
             >
               Puntos totales
             </div>
-            <Link
-              to="/shop"
-              className="btn btn-primary"
-              style={{
-                marginTop: 12,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '8px 16px',
-                fontSize: '0.85rem',
-                textDecoration: 'none',
-              }}
-            >
-              <Icon name="gift" size={16} />
-              Canjear puntos
-            </Link>
+            {SHOP_ENABLED && (
+              <Link
+                to="/shop"
+                className="btn btn-primary"
+                style={{
+                  marginTop: 12,
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  padding: '8px 16px',
+                  fontSize: '0.85rem',
+                  textDecoration: 'none',
+                }}
+              >
+                <Icon name="gift" size={16} />
+                Canjear puntos
+              </Link>
+            )}
           </div>
 
           {/* Divider */}
