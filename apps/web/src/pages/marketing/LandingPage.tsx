@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { SHOP_ENABLED } from '@vkbacademy/shared';
+import { POINTS_ENABLED, SHOP_ENABLED } from '@vkbacademy/shared';
 import { LP_SHARED_CSS, SectionHead } from './LpSystem';
 
 // ── Datos de la página ────────────────────────────────────────────────────────
@@ -60,10 +60,12 @@ const FEATURES = (club: string) => [
     description: `Los exámenes del club generan un PDF verificable con el sello de ${club}.`,
   },
   {
-    title: 'Puntos por cada sesión',
+    title: POINTS_ENABLED ? 'Puntos por cada sesión' : 'Retos que enganchan',
     description: SHOP_ENABLED
       ? 'Lo que estudias suma. Lo que suma se canjea por material del club.'
-      : 'Lo que estudias suma puntos, rachas e insignias.',
+      : POINTS_ENABLED
+        ? 'Lo que estudias suma puntos, rachas e insignias.'
+        : 'Misiones nuevas cada semana, rachas e insignias que se ganan estudiando.',
   },
 ];
 
@@ -452,7 +454,7 @@ function ExerciseMock() {
     <div
       className="lp-mock"
       role="img"
-      aria-label="Ejemplo de la plataforma: un ejercicio de matemáticas de 3º de la ESO con la respuesta correcta marcada y diez puntos ganados"
+      aria-label={`Ejemplo de la plataforma: un ejercicio de matemáticas de 3º de la ESO con la respuesta correcta marcada${POINTS_ENABLED ? ' y diez puntos ganados' : ''}`}
     >
       <div aria-hidden="true">
         <div className="lp-mock-head">
@@ -470,7 +472,7 @@ function ExerciseMock() {
         </div>
 
         <div className="lp-mock-foot">
-          <span className="lp-mock-points">+10 puntos</span>
+          <span className="lp-mock-points">{POINTS_ENABLED ? '+10 puntos' : '¡Correcto!'}</span>
           <span className="lp-mock-streak">Racha de 4 días</span>
         </div>
       </div>

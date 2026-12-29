@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { SHOP_ENABLED } from '@vkbacademy/shared';
+import { POINTS_ENABLED, SHOP_ENABLED } from '@vkbacademy/shared';
 import { LP_SHARED_CSS, MERCH, SectionHead } from './LpSystem';
 
 // ─── Datos de la página ────────────────────────────────────────────────────────
@@ -13,7 +13,9 @@ const STUDENT_FEATURES = [
   'Certificado digital en PDF al superar los tres niveles de un curso',
   SHOP_ENABLED
     ? 'Retos y puntos canjeables por merchandising del club'
-    : 'Retos con puntos e insignias',
+    : POINTS_ENABLED
+      ? 'Retos con puntos e insignias'
+      : 'Retos semanales e insignias',
 ];
 
 // Lo que gestiona el padre, madre o tutor legal
@@ -27,7 +29,7 @@ const PLAN_CHECKS = [
   'Todos los cursos de su nivel',
   'Lecciones interactivas y tests',
   'Exámenes y certificados PDF',
-  'Sistema de retos y puntos',
+  POINTS_ENABLED ? 'Sistema de retos y puntos' : 'Retos e insignias',
 ];
 
 const STEPS = [

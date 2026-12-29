@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { Role } from '@vkbacademy/shared';
+import { POINTS_ENABLED, Role } from '@vkbacademy/shared';
 
 // ── Mocks ──
 
@@ -99,7 +99,7 @@ describe('AdminUsersPage — columna de actividad', () => {
     mockGetUsers.mockResolvedValue({ data: USERS, total: USERS.length, page: 1, limit: 1000, totalPages: 1 });
   });
 
-  it('muestra racha diaria y puntos del alumno en formato compacto', async () => {
+  it.skipIf(!POINTS_ENABLED)('muestra racha diaria y puntos del alumno en formato compacto', async () => {
     renderPage();
 
     const fila = within(await screen.findByText('Ana').then((el) => el.closest('tr')!));
@@ -127,7 +127,7 @@ describe('AdminUsersPage — columna de actividad', () => {
     expect(rowNames()).toEqual(['Ana', 'Bruno', 'Admin Club']);
   });
 
-  it('ordena por puntos cuando se elige Puntos', async () => {
+  it.skipIf(!POINTS_ENABLED)('ordena por puntos cuando se elige Puntos', async () => {
     renderPage();
     await screen.findByText('Ana');
 

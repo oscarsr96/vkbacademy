@@ -139,7 +139,7 @@ export class AdminGamificationService {
 
     throw new ConflictException(
       `No se puede cambiar la cadencia de "${current}" a "${next}": ${played} alumno(s) ya tienen ` +
-        `progreso en este reto y el cambio les volvería a pagar los puntos. ` +
+        `progreso en este reto y el cambio se lo volvería a contar desde cero. ` +
         `Crea un reto nuevo con la cadencia que quieras y desactiva este.`,
     );
   }

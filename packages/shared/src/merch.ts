@@ -1,7 +1,14 @@
 /**
+ * Puntos a la vista o no. Con `false` no se enseñan en ninguna pantalla (ni la lista
+ * semanal del grupo, que solo compara puntos). La API los sigue sumando por debajo,
+ * así que al ponerlo a `true` cada alumno conserva los suyos.
+ */
+export const POINTS_ENABLED: boolean = false;
+
+/**
  * Tienda abierta o cerrada. Cerrada no aparece en ningún sitio (menú del alumno,
- * «Canjes» del admin, páginas públicas) y la API rechaza los canjes. Los puntos se
- * siguen ganando y se conservan. Para abrirla, basta con ponerlo a `true`.
+ * «Canjes» del admin, páginas públicas) y la API rechaza los canjes. Para
+ * abrirla, ponlo a `true` junto con `POINTS_ENABLED`: sin puntos no hay qué canjear.
  */
 export const SHOP_ENABLED: boolean = false;
 

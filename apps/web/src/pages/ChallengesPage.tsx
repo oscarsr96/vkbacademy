@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SHOP_ENABLED } from '@vkbacademy/shared';
+import { POINTS_ENABLED, SHOP_ENABLED } from '@vkbacademy/shared';
 import { Link } from 'react-router-dom';
 import { useLeaderboard, useMyChallenges } from '../hooks/useChallenges';
 import type { ChallengeWithProgress, LeaderboardEntry } from '../api/challenges.api';
@@ -133,19 +133,21 @@ function ChallengeCard({ c, index }: { c: ChallengeWithProgress; index: number }
 
         {/* Footer */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              fontSize: '0.875rem',
-              fontWeight: 700,
-              color: 'var(--brand-light)',
-            }}
-          >
-            <Icon name="star" size={14} />
-            {c.points} pts
-          </span>
+          {POINTS_ENABLED && (
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                fontSize: '0.875rem',
+                fontWeight: 700,
+                color: 'var(--brand-light)',
+              }}
+            >
+              <Icon name="star" size={14} />
+              {c.points} pts
+            </span>
+          )}
           {c.completedAt && (
             <span style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)' }}>
               {new Date(c.completedAt).toLocaleDateString('es-ES')}
@@ -178,8 +180,8 @@ function ClosestChallenge({ c }: { c: ChallengeWithProgress }) {
         <p style={S_CLOSEST.title}>{c.title}</p>
         <p style={S_CLOSEST.detail}>
           {empezado
-            ? `Te faltan ${faltan} para completarlo y sumar ${c.points} pts.`
-            : `${c.description} Son ${c.points} pts.`}
+            ? `Te faltan ${faltan} para completarlo${POINTS_ENABLED ? ` y sumar ${c.points} pts` : ''}.`
+            : `${c.description}${POINTS_ENABLED ? ` Son ${c.points} pts.` : ''}`}
         </p>
         <div style={{ marginTop: 10 }}>
           <ProgressBar value={c.progress} max={c.target} />
@@ -320,9 +322,14 @@ export default function ChallengesPage() {
         <div
           style={{ display: 'flex', alignItems: 'flex-end', gap: 32, flexWrap: 'wrap' as const }}
         >
-          {/* Puntos totales en marcador LED, con acceso directo a la tienda */}
+          {/* Marcador LED: puntos (con acceso a la tienda) o, si están ocultos, retos completados */}
           <div>
-            <ScoreValue value={totalPoints} size="3.6rem" pulse suffix="pts" />
+            <ScoreValue
+              value={POINTS_ENABLED ? totalPoints : completedCount}
+              size="3.6rem"
+              pulse
+              suffix={POINTS_ENABLED ? 'pts' : `/ ${totalCount}`}
+            />
             <div
               style={{
                 color: 'rgba(255,255,255,0.55)',
@@ -333,7 +340,7 @@ export default function ChallengesPage() {
                 textTransform: 'uppercase' as const,
               }}
             >
-              Puntos totales
+              {POINTS_ENABLED ? 'Puntos totales' : 'Retos completados'}
             </div>
             {SHOP_ENABLED && (
               <Link
@@ -362,11 +369,13 @@ export default function ChallengesPage() {
           <div style={{ display: 'flex', flexWrap: 'wrap' as const, gap: 20 }}>
             <HeroStat icon="flame" value={String(currentDailyStreak)} label="días seguidos" />
             <HeroStat icon="calendar" value={String(currentStreak)} label="semanas racha" />
-            <HeroStat
-              icon="check"
-              value={`${completedCount}/${totalCount}`}
-              label="retos completados"
-            />
+            {POINTS_ENABLED && (
+              <HeroStat
+                icon="check"
+                value={`${completedCount}/${totalCount}`}
+                label="retos completados"
+              />
+            )}
             <HeroStat icon="medal" value={String(longestDailyStreak)} label="mejor racha diaria" />
             <HeroStat icon="medal" value={String(longestStreak)} label="mejor racha semanal" />
           </div>
@@ -431,7 +440,9 @@ export default function ChallengesPage() {
         />
       )}
 
-      {!isLoading && !isError && <WeeklyBand entries={leaderboard?.entries ?? []} />}
+      {POINTS_ENABLED && !isLoading && !isError && (
+        <WeeklyBand entries={leaderboard?.entries ?? []} />
+      )}
 
       {!isLoading && !isError && closest && <ClosestChallenge c={closest} />}
 

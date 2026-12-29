@@ -1,3 +1,4 @@
+import { POINTS_ENABLED } from '@vkbacademy/shared';
 import { useEffect, useState } from 'react';
 import type { ChallengeWithProgress } from '../api/challenges.api';
 
@@ -143,8 +144,9 @@ function BadgeTip({ badge }: { badge: ChallengeWithProgress }) {
       <p style={S.tipText}>{badge.description}</p>
       <p style={S.tipMeta}>
         {badge.completed
-          ? `Conseguida · ${badge.points} pts`
-          : `Te faltan ${faltan} de ${badge.target} · ${badge.points} pts`}
+          ? 'Conseguida'
+          : `Te faltan ${faltan} de ${badge.target}`}
+        {POINTS_ENABLED && ` · ${badge.points} pts`}
       </p>
     </div>
   );

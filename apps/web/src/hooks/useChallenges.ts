@@ -1,3 +1,4 @@
+import { POINTS_ENABLED } from '@vkbacademy/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { challengesApi } from '../api/challenges.api';
 import { adminApi, type CreateChallengePayload, type UpdateChallengePayload } from '../api/admin.api';
@@ -26,6 +27,8 @@ export function useLeaderboard() {
   return useQuery({
     queryKey: ['challenges', 'leaderboard'],
     queryFn: () => challengesApi.getLeaderboard(),
+    // La lista solo compara puntos: ocultos, no se piden los nombres de los compañeros
+    enabled: POINTS_ENABLED,
   });
 }
 

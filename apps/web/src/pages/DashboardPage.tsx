@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../store/auth.store';
-import { Role, SHOP_ENABLED } from '@vkbacademy/shared';
+import { Role, POINTS_ENABLED, SHOP_ENABLED } from '@vkbacademy/shared';
 import { useChallengeSummary, useMyChallenges } from '../hooks/useChallenges';
 import { useRecentLessons } from '../hooks/useCourses';
 import { useMyCertificates } from '../hooks/useCertificates';
@@ -42,7 +42,9 @@ export default function DashboardPage() {
             label: 'Retos',
             desc: SHOP_ENABLED
               ? 'Suma puntos y canjéalos por premios'
-              : 'Suma puntos y gana insignias',
+              : POINTS_ENABLED
+                ? 'Suma puntos y gana insignias'
+                : 'Completa misiones y gana insignias',
             to: '/challenges',
           },
         ]
@@ -111,12 +113,20 @@ export default function DashboardPage() {
       {/* Marcador de gamificación — solo para STUDENT */}
       {isStudent && (
         <div style={S.statsGrid}>
-          <StatTile
-            icon="trophy"
-            value={summary?.totalPoints ?? 0}
-            label="Puntos totales"
-            suffix="pts"
-          />
+          {POINTS_ENABLED ? (
+            <StatTile
+              icon="trophy"
+              value={summary?.totalPoints ?? 0}
+              label="Puntos totales"
+              suffix="pts"
+            />
+          ) : (
+            <StatTile
+              icon="trophy"
+              value={summary?.completedCount ?? 0}
+              label="Retos completados"
+            />
+          )}
           <StatTile
             icon="flame"
             value={summary?.currentStreak ?? 0}
@@ -341,7 +351,8 @@ function StudentRail({ onNavigate }: { onNavigate: (to: string) => void }) {
         <RailCard icon="basketball" label="Tu primera canasta" delay={100}>
           <p style={S.railTitle}>Empieza a entrenar</p>
           <p style={S.railMeta}>
-            Completa tu primera lección para sumar puntos, encender la racha y desbloquear retos.
+            Completa tu primera lección para {POINTS_ENABLED && 'sumar puntos, '}encender la racha y
+            desbloquear retos.
           </p>
           <button
             className="btn btn-primary btn-full"
