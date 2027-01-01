@@ -150,6 +150,23 @@ describe('TutorChat', () => {
     expect(screen.getByRole('button', { name: /enviar/i })).toBeEnabled();
   });
 
+  it('escribir no mueve el hilo; un mensaje nuevo sí baja hasta él', async () => {
+    mockGetHistory.mockResolvedValue([
+      { id: 'm1', role: 'assistant', content: 'Respuesta larga', hasImage: false },
+    ]);
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => undefined);
+    renderChat();
+    await screen.findByText('Respuesta larga');
+    scroll.mockClear();
+
+    await userEvent.type(screen.getByPlaceholderText(/escribe tu pregunta/i), 'Otra duda');
+    expect(scroll).not.toHaveBeenCalled();
+
+    await userEvent.click(screen.getByRole('button', { name: /enviar/i }));
+    await screen.findByText('Veo una ecuación');
+    expect(scroll).toHaveBeenCalled();
+  });
+
   it('dos instancias bajo la misma caché comparten el hilo', async () => {
     // La caché de React Query es la fuente de verdad: enviar en una instancia
     // debe reflejarse en la otra sin recargar, tanto el mensaje del alumno
