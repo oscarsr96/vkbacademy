@@ -1,3 +1,7 @@
+/** Para cuando no contesta la API: sin red, servidor arrancando o error del proxy. */
+export const NO_SERVER_MESSAGE =
+  'No hemos podido conectar con el servidor. Espera unos segundos e inténtalo de nuevo.';
+
 // Extrae el mensaje de error del backend (HttpException de NestJS) desde una respuesta de Axios.
 // Reutiliza el mismo shape { response: { data: { message } } } que ya se lee de forma inline
 // en StudyPage.tsx, para no dejar mutaciones con fallo silencioso.

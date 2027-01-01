@@ -34,9 +34,12 @@ export interface RegisteredStudent {
   schoolYear: string | null;
 }
 
+/** El servidor dormido tarda unos 30 s en arrancar; pasado el doble, no va a contestar. */
+const TIMEOUT = { timeout: 60_000 };
+
 export const authApi = {
   login: (payload: LoginPayload) =>
-    api.post<AuthResponse>('/auth/login', payload).then((r) => r.data),
+    api.post<AuthResponse>('/auth/login', payload, TIMEOUT).then((r) => r.data),
 
   registerStudents: (payload: RegisterStudentsPayload) =>
     api
@@ -49,8 +52,12 @@ export const authApi = {
 
   // Email o nombre de usuario: los alumnos autorregistrados no tienen email.
   forgotPassword: (identifier: string) =>
-    api.post<{ message: string }>('/auth/forgot-password', { identifier }).then((r) => r.data),
+    api
+      .post<{ message: string }>('/auth/forgot-password', { identifier }, TIMEOUT)
+      .then((r) => r.data),
 
   resetPassword: (token: string, password: string) =>
-    api.post<{ message: string }>('/auth/reset-password', { token, password }).then((r) => r.data),
+    api
+      .post<{ message: string }>('/auth/reset-password', { token, password }, TIMEOUT)
+      .then((r) => r.data),
 };

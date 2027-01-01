@@ -6,6 +6,7 @@ import { TUTOR_DEFAULT_IMAGE_PROMPT } from '@vkbacademy/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { ChallengesService } from '../challenges/challenges.service';
 import { AiChatMessage, AiProviderService } from '../ai/ai-provider.service';
+import { AlertsService } from '../alerts/alerts.service';
 import { currentDayStart } from '../challenges/challenge-periods';
 import { TutorChatDto } from './dto/tutor-chat.dto';
 import {
@@ -77,6 +78,7 @@ export class TutorService {
     private readonly challenges: ChallengesService,
     // El proveedor registra el consumo por quien responda.
     private readonly ai: AiProviderService,
+    private readonly alerts: AlertsService,
   ) {}
 
   /** Límite diario efectivo, configurable por entorno. */
@@ -249,6 +251,8 @@ export class TutorService {
       res.write(`data: ${JSON.stringify(practice ? { done: true, practice } : { done: true })}\n\n`);
     } catch (error) {
       this.logger.error('Error en streaming del tutor', error);
+      // La respuesta ya va por un 200: el filtro global no ve este fallo
+      void this.alerts.notify('Tutor (Dudas)', error);
       res.write(`data: ${JSON.stringify({ error: 'Error al procesar tu pregunta' })}\n\n`);
     }
 

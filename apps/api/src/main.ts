@@ -1,5 +1,5 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
+import { ForbiddenException, ValidationPipe } from '@nestjs/common';
 import { NestExpressApplication } from '@nestjs/platform-express';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
@@ -50,7 +50,8 @@ async function bootstrap() {
         return callback(null, true);
       }
 
-      callback(new Error(`Origen no permitido por CORS: ${origin}`));
+      // 403 y no un Error suelto: sería un 500 y dispararía el aviso de errores
+      callback(new ForbiddenException(`Origen no permitido por CORS: ${origin}`));
     },
     credentials: true,
   });

@@ -203,6 +203,7 @@ export default function TutorChat({ context, autoFocus = false }: TutorChatProps
       const decoder = new TextDecoder();
       let buffer = '';
       let accumulated = '';
+      let finished = false;
 
       while (true) {
         const { done, value } = await reader.read();
@@ -228,6 +229,7 @@ export default function TutorChat({ context, autoFocus = false }: TutorChatProps
             }
 
             if (data.done) {
+              finished = true;
               appendToHistory({
                 id: `assistant-${Date.now()}`,
                 role: 'assistant',
@@ -240,6 +242,7 @@ export default function TutorChat({ context, autoFocus = false }: TutorChatProps
             }
 
             if (data.error) {
+              finished = true;
               appendToHistory({
                 id: `error-${Date.now()}`,
                 role: 'assistant',
@@ -253,6 +256,20 @@ export default function TutorChat({ context, autoFocus = false }: TutorChatProps
             // ignorar líneas mal formadas
           }
         }
+      }
+
+      // Conexión cerrada sin `done` ni `error`: se conserva lo que llegó y se
+      // libera el chat, que si no se quedaba bloqueado hasta recargar.
+      if (!finished) {
+        const aviso = 'La respuesta se ha cortado. Vuelve a preguntar.';
+        appendToHistory({
+          id: `error-${Date.now()}`,
+          role: 'assistant',
+          content: accumulated ? `${accumulated}\n\n*${aviso}*` : aviso,
+          hasImage: false,
+        });
+        setStreamingText('');
+        setIsStreaming(false);
       }
     } catch (err) {
       console.error('Tutor stream error:', err);

@@ -62,6 +62,8 @@ export const envValidationSchema = Joi.object({
   EMAIL_FROM: Joi.string()
     .pattern(/^(?:[^<>]+\s*<[^@<>\s]+@[^@<>\s]+>|[^@<>\s]+@[^@<>\s]+)$/)
     .default('VKB Academy <info@vallekasbasket.com>'),
+  // A quién avisar cuando la API falla. Sin ella no se manda ningún aviso.
+  ALERT_EMAIL: Joi.string().email().allow('').optional(),
 
   // ── IA ───────────────────────────────────────────────────────────────────────
   // Solo Anthropic (Claude Haiku): ver AiProviderService.
