@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { POINTS_ENABLED } from '@vkbacademy/shared';
 import {
   useAdminChallenges,
   useCreateChallenge,
@@ -180,7 +181,13 @@ function ChallengeForm({ initial, onSubmit, onCancel, isPending, title }: Challe
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: POINTS_ENABLED ? '1fr 1fr' : '1fr',
+            gap: '1rem',
+          }}
+        >
           <div className="field">
             <label>Objetivo</label>
             <input
@@ -191,15 +198,17 @@ function ChallengeForm({ initial, onSubmit, onCancel, isPending, title }: Challe
             />
           </div>
 
-          <div className="field">
-            <label>Puntos al completar</label>
-            <input
-              type="number"
-              min={1}
-              value={form.points}
-              onChange={(e) => set('points', parseInt(e.target.value, 10) || 1)}
-            />
-          </div>
+          {POINTS_ENABLED && (
+            <div className="field">
+              <label>Puntos al completar</label>
+              <input
+                type="number"
+                min={1}
+                value={form.points}
+                onChange={(e) => set('points', parseInt(e.target.value, 10) || 1)}
+              />
+            </div>
+          )}
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '1rem' }}>
@@ -339,7 +348,7 @@ export default function AdminChallengesPage() {
                 <th style={thStyle}>Título</th>
                 <th style={thStyle}>Tipo</th>
                 <th style={{ ...thStyle, textAlign: 'center' }}>Objetivo</th>
-                <th style={{ ...thStyle, textAlign: 'center' }}>Puntos</th>
+                {POINTS_ENABLED && <th style={{ ...thStyle, textAlign: 'center' }}>Puntos</th>}
                 <th style={{ ...thStyle, textAlign: 'center' }}>Completados</th>
                 <th style={{ ...thStyle, textAlign: 'center' }}>Estado</th>
                 <th style={{ ...thStyle, textAlign: 'right' }}>Acciones</th>
@@ -420,9 +429,11 @@ export default function AdminChallengesPage() {
                   <td style={{ ...tdStyle, textAlign: 'center', fontWeight: 600 }}>{c.target}</td>
 
                   {/* Puntos */}
-                  <td style={{ ...tdStyle, textAlign: 'center' }}>
-                    <span style={{ color: '#f59e0b', fontWeight: 700 }}>+{c.points}</span>
-                  </td>
+                  {POINTS_ENABLED && (
+                    <td style={{ ...tdStyle, textAlign: 'center' }}>
+                      <span style={{ color: '#f59e0b', fontWeight: 700 }}>+{c.points}</span>
+                    </td>
+                  )}
 
                   {/* Completados */}
                   <td style={{ ...tdStyle, textAlign: 'center', color: 'var(--color-text-muted)' }}>

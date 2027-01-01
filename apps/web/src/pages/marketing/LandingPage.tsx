@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { POINTS_ENABLED, SHOP_ENABLED } from '@vkbacademy/shared';
 import { LP_SHARED_CSS, SectionHead } from './LpSystem';
 
 // ── Datos de la página ────────────────────────────────────────────────────────
@@ -59,8 +60,12 @@ const FEATURES = (club: string) => [
     description: `Los exámenes del club generan un PDF verificable con el sello de ${club}.`,
   },
   {
-    title: 'Puntos por cada sesión',
-    description: 'Lo que estudias suma. Lo que suma se canjea por material del club.',
+    title: POINTS_ENABLED ? 'Puntos por cada sesión' : 'Retos que enganchan',
+    description: SHOP_ENABLED
+      ? 'Lo que estudias suma. Lo que suma se canjea por material del club.'
+      : POINTS_ENABLED
+        ? 'Lo que estudias suma puntos, rachas e insignias.'
+        : 'Misiones nuevas cada semana, rachas e insignias que se ganan estudiando.',
   },
 ];
 
@@ -93,7 +98,7 @@ const PLAN_ITEMS = [
   'Todo el temario de su curso',
   'Apuntes, ejercicios y exámenes de cualquier tema',
   'Tutor de IA para resolver dudas',
-  'Certificados, retos y premios del club',
+  SHOP_ENABLED ? 'Certificados, retos y premios del club' : 'Certificados, retos e insignias',
 ];
 
 const FAMILY = [
@@ -301,36 +306,38 @@ export default function LandingPage({ clubName = 'Vallekas Basket' }: { clubName
       </section>
 
       {/* ═══ RECOMPENSAS ═══ */}
-      <section className="lp-block lp-merch">
-        <div className="lp-shell">
-          <SectionHead
-            index="05"
-            kicker="Recompensas"
-            title="El esfuerzo suma."
-            accent="Y se canjea."
-          />
+      {SHOP_ENABLED && (
+        <section className="lp-block lp-merch">
+          <div className="lp-shell">
+            <SectionHead
+              index="05"
+              kicker="Recompensas"
+              title="El esfuerzo suma."
+              accent="Y se canjea."
+            />
 
-          <table className="lp-table">
-            <tbody>
-              {MERCH.map((item) => (
-                <tr key={item.name}>
-                  <th scope="row">{item.name}</th>
-                  <td>{item.pts.toLocaleString('es-ES')} pts</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="lp-table-note">
-            Los puntos se ganan completando sesiones, exámenes y rachas semanales.
-          </p>
-        </div>
-      </section>
+            <table className="lp-table">
+              <tbody>
+                {MERCH.map((item) => (
+                  <tr key={item.name}>
+                    <th scope="row">{item.name}</th>
+                    <td>{item.pts.toLocaleString('es-ES')} pts</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="lp-table-note">
+              Los puntos se ganan completando sesiones, exámenes y rachas semanales.
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* ═══ FAMILIAS Y PRECIO ═══ */}
-      <section className="lp-block lp-block-alt">
+      <section className={SHOP_ENABLED ? 'lp-block lp-block-alt' : 'lp-block'}>
         <div className="lp-shell">
           <SectionHead
-            index="06"
+            index={SHOP_ENABLED ? '06' : '05'}
             kicker="Para las familias"
             title="Lo que hace tu hijo/a."
             accent="Y lo que recibes."
@@ -447,7 +454,7 @@ function ExerciseMock() {
     <div
       className="lp-mock"
       role="img"
-      aria-label="Ejemplo de la plataforma: un ejercicio de matemáticas de 3º de la ESO con la respuesta correcta marcada y diez puntos ganados"
+      aria-label={`Ejemplo de la plataforma: un ejercicio de matemáticas de 3º de la ESO con la respuesta correcta marcada${POINTS_ENABLED ? ' y diez puntos ganados' : ''}`}
     >
       <div aria-hidden="true">
         <div className="lp-mock-head">
@@ -465,7 +472,7 @@ function ExerciseMock() {
         </div>
 
         <div className="lp-mock-foot">
-          <span className="lp-mock-points">+10 puntos</span>
+          <span className="lp-mock-points">{POINTS_ENABLED ? '+10 puntos' : '¡Correcto!'}</span>
           <span className="lp-mock-streak">Racha de 4 días</span>
         </div>
       </div>

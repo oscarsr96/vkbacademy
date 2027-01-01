@@ -6,7 +6,7 @@ import {
   type CreateUserPayload,
   type UpdateUserPayload,
 } from '../../api/admin.api';
-import { Role } from '@vkbacademy/shared';
+import { POINTS_ENABLED, Role } from '@vkbacademy/shared';
 import type { Course } from '@vkbacademy/shared';
 import AcademyFilter from '../../components/AcademyFilter';
 import { useAuthStore } from '../../store/auth.store';
@@ -44,6 +44,10 @@ const SORT_LABELS: Record<SortBy, string> = {
   puntos: 'Puntos',
   coste: 'Coste IA',
 };
+
+const SORT_OPTIONS = (Object.keys(SORT_LABELS) as SortBy[]).filter(
+  (key) => POINTS_ENABLED || key !== 'puntos',
+);
 
 export default function AdminUsersPage() {
   const selectedAcademyId = useAcademyFilterStore((s) => s.selectedAcademyId);
@@ -260,7 +264,7 @@ export default function AdminUsersPage() {
           onChange={(e) => setSortBy(e.target.value as SortBy)}
           aria-label="Ordenar por"
         >
-          {(Object.keys(SORT_LABELS) as SortBy[]).map((key) => (
+          {SORT_OPTIONS.map((key) => (
             <option key={key} value={key}>
               Ordenar por: {SORT_LABELS[key]}
             </option>
@@ -368,14 +372,18 @@ function ActivityCell({ user }: { user: AdminUser }) {
     `Racha diaria actual: ${streak} día${streak !== 1 ? 's' : ''}`,
     `Mejor racha diaria: ${user.longestDailyStreak}`,
     `Semanas seguidas activo: ${user.currentStreak}`,
-    `Puntos acumulados: ${user.totalPoints}`,
+    ...(POINTS_ENABLED ? [`Puntos acumulados: ${user.totalPoints}`] : []),
   ].join('\n');
 
   return (
     <div style={s.activity} title={title}>
       <span style={{ ...s.streak, opacity: streak > 0 ? 1 : 0.45 }}>🔥 {streak}d</span>
-      <span style={s.activitySep}>·</span>
-      <span style={s.points}>{user.totalPoints} pts</span>
+      {POINTS_ENABLED && (
+        <>
+          <span style={s.activitySep}>·</span>
+          <span style={s.points}>{user.totalPoints} pts</span>
+        </>
+      )}
     </div>
   );
 }

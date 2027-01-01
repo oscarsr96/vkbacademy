@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { SHOP_ENABLED } from '@vkbacademy/shared';
 import { LP_SHARED_CSS, MERCH, SectionHead } from './LpSystem';
 
 // ─── Datos de la página ────────────────────────────────────────────────────────
@@ -191,33 +192,35 @@ export default function AboutPage() {
       </section>
 
       {/* ═══ 05 · RECOMPENSAS ═══ */}
-      <section className="lp-block lp-block-alt">
-        <div className="lp-shell">
-          <SectionHead
-            index="05"
-            kicker="Recompensas"
-            title="El esfuerzo tiene premio."
-            accent="Y se canjea en el club."
-          />
+      {SHOP_ENABLED && (
+        <section className="lp-block lp-block-alt">
+          <div className="lp-shell">
+            <SectionHead
+              index="05"
+              kicker="Recompensas"
+              title="El esfuerzo tiene premio."
+              accent="Y se canjea en el club."
+            />
 
-          <div className="lp-reveal">
-            <table className="lp-table">
-              <tbody>
-                {MERCH.map((item) => (
-                  <tr key={item.name}>
-                    <th scope="row">{item.name}</th>
-                    <td>{item.pts.toLocaleString('es-ES')} pts</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <p className="lp-table-note">
-              Los puntos se obtienen completando lecciones, módulos, exámenes y manteniendo la
-              racha semanal de estudio.
-            </p>
+            <div className="lp-reveal">
+              <table className="lp-table">
+                <tbody>
+                  {MERCH.map((item) => (
+                    <tr key={item.name}>
+                      <th scope="row">{item.name}</th>
+                      <td>{item.pts.toLocaleString('es-ES')} pts</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="lp-table-note">
+                Los puntos se obtienen completando lecciones, módulos, exámenes y manteniendo la
+                racha semanal de estudio.
+              </p>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ═══ CTA FINAL ═══ */}
       <section className="lp-block ab-final">

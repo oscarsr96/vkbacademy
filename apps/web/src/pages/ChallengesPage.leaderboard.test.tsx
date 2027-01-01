@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { MemoryRouter } from 'react-router-dom';
+import { POINTS_ENABLED } from '@vkbacademy/shared';
 import type { LeaderboardEntry } from '../api/challenges.api';
 
 // ── Mocks ──
@@ -48,7 +49,7 @@ function renderPage() {
 
 // ── Tests ──
 
-describe('ChallengesPage — franja semanal del grupo', () => {
+describe.skipIf(!POINTS_ENABLED)('ChallengesPage — franja semanal del grupo', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockMyChallenges.mockReturnValue({ data: PROGRESO, isLoading: false, isError: false });

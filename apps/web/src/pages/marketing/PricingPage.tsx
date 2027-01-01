@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { POINTS_ENABLED, SHOP_ENABLED } from '@vkbacademy/shared';
 import { LP_SHARED_CSS, MERCH, SectionHead } from './LpSystem';
 
 // ─── Datos de la página ────────────────────────────────────────────────────────
@@ -10,7 +11,11 @@ const STUDENT_FEATURES = [
   'Tests y quizzes con corrección automática',
   'Exámenes de cada curso de estudio en tres niveles: básico, medio y difícil',
   'Certificado digital en PDF al superar los tres niveles de un curso',
-  'Retos y puntos canjeables por merchandising del club',
+  SHOP_ENABLED
+    ? 'Retos y puntos canjeables por merchandising del club'
+    : POINTS_ENABLED
+      ? 'Retos con puntos e insignias'
+      : 'Retos semanales e insignias',
 ];
 
 // Lo que gestiona el padre, madre o tutor legal
@@ -24,7 +29,7 @@ const PLAN_CHECKS = [
   'Todos los cursos de su nivel',
   'Lecciones interactivas y tests',
   'Exámenes y certificados PDF',
-  'Sistema de retos y puntos',
+  POINTS_ENABLED ? 'Sistema de retos y puntos' : 'Retos e insignias',
 ];
 
 const STEPS = [
@@ -209,37 +214,39 @@ export default function PricingPage() {
       </section>
 
       {/* ═══ 04 · RECOMPENSAS ═══ */}
-      <section className="lp-block">
-        <div className="lp-shell">
-          <SectionHead
-            index="04"
-            kicker="Recompensas"
-            title="Puntos y premios incluidos."
-            accent="Sin coste adicional."
-          />
+      {SHOP_ENABLED && (
+        <section className="lp-block">
+          <div className="lp-shell">
+            <SectionHead
+              index="04"
+              kicker="Recompensas"
+              title="Puntos y premios incluidos."
+              accent="Sin coste adicional."
+            />
 
-          <table className="lp-table lp-reveal">
-            <tbody>
-              {MERCH.map((item) => (
-                <tr key={item.name}>
-                  <th scope="row">{item.name}</th>
-                  <td>{item.pts.toLocaleString('es-ES')} pts</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="lp-table-note">
-            Tu hijo/a acumula puntos completando lecciones y retos. Los puntos se canjean por
-            merchandising exclusivo del club, sin coste adicional para las familias.
-          </p>
-        </div>
-      </section>
+            <table className="lp-table lp-reveal">
+              <tbody>
+                {MERCH.map((item) => (
+                  <tr key={item.name}>
+                    <th scope="row">{item.name}</th>
+                    <td>{item.pts.toLocaleString('es-ES')} pts</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="lp-table-note">
+              Tu hijo/a acumula puntos completando lecciones y retos. Los puntos se canjean por
+              merchandising exclusivo del club, sin coste adicional para las familias.
+            </p>
+          </div>
+        </section>
+      )}
 
       {/* ═══ 05 · FAQ ═══ */}
-      <section className="lp-block lp-block-alt">
+      <section className={SHOP_ENABLED ? 'lp-block lp-block-alt' : 'lp-block'}>
         <div className="lp-shell">
           <SectionHead
-            index="05"
+            index={SHOP_ENABLED ? '05' : '04'}
             kicker="Preguntas frecuentes"
             title="Las dudas de las familias."
             accent="Resueltas antes de empezar."

@@ -3,7 +3,7 @@ import { NavLink, Outlet } from 'react-router-dom';
 import { useAuthStore } from '../store/auth.store';
 import { useLogout } from '../hooks/useAuth';
 import { useAcademyDomain } from '../contexts/AcademyContext';
-import { Role } from '@vkbacademy/shared';
+import { Role, SHOP_ENABLED } from '@vkbacademy/shared';
 import Icon from '../components/ui/Icon';
 
 type NavItem = { to: string; label: string; icon: string; end?: boolean; divider?: boolean };
@@ -19,7 +19,7 @@ export function buildNavLinks(role: Role | undefined): NavItem[] {
       { to: '/admin/users', label: 'Usuarios', icon: 'users' },
       { to: '/admin/courses', label: 'Cursos', icon: 'book' },
       { to: '/admin/challenges', label: 'Retos', icon: 'target' },
-      { to: '/admin/redemptions', label: 'Canjes', icon: 'gift' },
+      ...(SHOP_ENABLED ? [{ to: '/admin/redemptions', label: 'Canjes', icon: 'gift' }] : []),
       { to: '/admin/certificates', label: 'Certificados', icon: 'award' },
       { to: '/profile', label: 'Mi perfil', icon: 'user', divider: true },
     ];
@@ -32,7 +32,7 @@ export function buildNavLinks(role: Role | undefined): NavItem[] {
       { to: '/admin/users', label: 'Usuarios', icon: 'users' },
       { to: '/admin/courses', label: 'Cursos', icon: 'book' },
       { to: '/admin/challenges', label: 'Retos', icon: 'target' },
-      { to: '/admin/redemptions', label: 'Canjes', icon: 'gift' },
+      ...(SHOP_ENABLED ? [{ to: '/admin/redemptions', label: 'Canjes', icon: 'gift' }] : []),
       { to: '/admin/certificates', label: 'Certificados', icon: 'award' },
       { to: '/profile', label: 'Mi perfil', icon: 'user', divider: true },
     ];
@@ -48,7 +48,7 @@ export function buildNavLinks(role: Role | undefined): NavItem[] {
     // Los certificados solo se alcanzaban por el rail del dashboard o desde la
     // ficha de un curso: el alumno que quería releerlos no tenía por dónde.
     { to: '/certificates', label: 'Certificados', icon: 'award' },
-    { to: '/shop', label: 'Tienda', icon: 'gift' },
+    ...(SHOP_ENABLED ? [{ to: '/shop', label: 'Tienda', icon: 'gift' }] : []),
     { to: '/profile', label: 'Mi perfil', icon: 'user' },
   ];
 }
