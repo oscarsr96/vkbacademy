@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { useAuthStore } from '../store/auth.store';
+import { trackServer } from './server-wake';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? '/api';
 
@@ -42,11 +43,13 @@ async function rotate(): Promise<string> {
   }
 
   try {
-    const { data } = await axios.post(
-      `${BASE_URL}/auth/refresh`,
-      { refreshToken },
-      // Holgado: la API puede tardar casi un minuto en despertar
-      { timeout: 90_000 },
+    const { data } = await trackServer(
+      axios.post(
+        `${BASE_URL}/auth/refresh`,
+        { refreshToken },
+        // Holgado: la API puede tardar casi un minuto en despertar
+        { timeout: 90_000 },
+      ),
     );
     // Si ha cerrado sesión mientras tanto, no se la volvemos a abrir
     if (useAuthStore.getState().refreshToken !== refreshToken) {
