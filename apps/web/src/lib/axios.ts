@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { useAuthStore } from '../store/auth.store';
 import { refreshSession } from './refresh-session';
+import { requestFinished, requestStarted } from './server-wake';
 import { useAcademyFilterStore } from '../store/academy-filter.store';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? '/api';
@@ -9,6 +10,23 @@ const api = axios.create({
   baseURL: BASE_URL,
   headers: { 'Content-Type': 'application/json' },
 });
+
+// Interceptor: saber si la API está dormida (aviso «Estamos arrancando la app»).
+// Va antes que el de 401, para que renovar la sesión no cuente como espera.
+api.interceptors.request.use((config) => {
+  requestStarted();
+  return config;
+});
+api.interceptors.response.use(
+  (response) => {
+    requestFinished(response.status);
+    return response;
+  },
+  (error) => {
+    requestFinished(error.response?.status);
+    return Promise.reject(error);
+  },
+);
 
 // Interceptor: adjuntar token de acceso y X-Academy-Id (SUPER_ADMIN)
 api.interceptors.request.use((config) => {
