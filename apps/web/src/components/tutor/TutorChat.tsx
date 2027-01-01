@@ -79,9 +79,11 @@ export default function TutorChat({ context, autoFocus = false }: TutorChatProps
 
   // ─── Auto-scroll al último mensaje ─────────────────────────────────────────
 
+  // Por número de mensajes y no por `messages`, que es un array nuevo en cada
+  // pulsación: bajaría el hilo a quien ha subido a releer mientras escribe.
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, streamingText]);
+  }, [messages.length, streamingText]);
 
   // ─── Foco al montar ─────────────────────────────────────────────────────────
 
