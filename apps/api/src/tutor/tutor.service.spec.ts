@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { ChallengeType } from '@prisma/client';
 import { Response } from 'express';
 import { TutorService } from './tutor.service';
+import { AlertsService } from '../alerts/alerts.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ChallengesService } from '../challenges/challenges.service';
 import { AiProviderService } from '../ai/ai-provider.service';
@@ -60,6 +61,8 @@ const mockRes = {
   end: jest.fn(),
 } as unknown as Response;
 
+const mockAlerts = { notify: jest.fn() };
+
 describe('TutorService', () => {
   let service: TutorService;
 
@@ -73,6 +76,7 @@ describe('TutorService', () => {
         { provide: ConfigService, useValue: mockConfig },
         { provide: ChallengesService, useValue: mockChallenges },
         { provide: AiProviderService, useValue: mockAi as unknown as AiProviderService },
+        { provide: AlertsService, useValue: mockAlerts },
       ],
     }).compile();
 
@@ -569,6 +573,7 @@ describe('TutorService', () => {
       expect(mockRes.write).toHaveBeenCalledWith(
         `data: ${JSON.stringify({ error: 'Error al procesar tu pregunta' })}\n\n`,
       );
+      expect(mockAlerts.notify).toHaveBeenCalledWith('Tutor (Dudas)', expect.any(Error));
     });
 
     it('siempre llama a res.end() independientemente del resultado', async () => {

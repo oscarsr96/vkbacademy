@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { authApi } from '../api/auth.api';
 import Icon from '../components/ui/Icon';
+import { getApiErrorMessage, NO_SERVER_MESSAGE } from '../utils/errorMessage';
 
 export default function ResetPasswordPage() {
   const [params] = useSearchParams();
@@ -22,8 +23,7 @@ export default function ResetPasswordPage() {
     },
   });
 
-  const apiError =
-    (error as { response?: { data?: { message?: string } } } | null)?.response?.data?.message;
+  const apiError = error ? getApiErrorMessage(error, NO_SERVER_MESSAGE) : undefined;
 
   function handleSubmit(e: FormEvent) {
     e.preventDefault();

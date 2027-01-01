@@ -130,6 +130,26 @@ describe('TutorChat', () => {
     );
   });
 
+  it('si la respuesta se corta a medias, conserva lo leído, lo avisa y deja volver a preguntar', async () => {
+    // El servidor cierra la conexión sin mandar `done` (reinicio, red del móvil)
+    mockChatStream.mockResolvedValueOnce(
+      new Response(`data: ${JSON.stringify({ text: 'Primero despeja la x' })}\n\n`, {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream' },
+      }),
+    );
+    renderChat();
+
+    await userEvent.type(screen.getByPlaceholderText(/escribe tu pregunta/i), 'Hola');
+    await userEvent.click(screen.getByRole('button', { name: /enviar/i }));
+
+    expect(await screen.findByText(/la respuesta se ha cortado/i)).toBeInTheDocument();
+    expect(screen.getByText('Primero despeja la x')).toBeInTheDocument();
+
+    await userEvent.type(screen.getByPlaceholderText(/escribe tu pregunta/i), 'Otra vez');
+    expect(screen.getByRole('button', { name: /enviar/i })).toBeEnabled();
+  });
+
   it('dos instancias bajo la misma caché comparten el hilo', async () => {
     // La caché de React Query es la fuente de verdad: enviar en una instancia
     // debe reflejarse en la otra sin recargar, tanto el mensaje del alumno

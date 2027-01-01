@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useLogin } from '../hooks/useAuth';
 import { useAcademyDomain } from '../contexts/AcademyContext';
 import { contrastText } from '../utils/color';
+import { getApiErrorMessage, NO_SERVER_MESSAGE } from '../utils/errorMessage';
 
 /* ---------- Basketball SVG component ---------- */
 function Basketball({ size = 40, style, color = '#f5911e' }: { size?: number; style?: React.CSSProperties; color?: string }) {
@@ -66,8 +67,7 @@ export default function LoginPage() {
     mutate({ identifier, password });
   }
 
-  const apiError =
-    (error as { response?: { data?: { message?: string } } } | null)?.response?.data?.message;
+  const apiError = error ? getApiErrorMessage(error, NO_SERVER_MESSAGE) : undefined;
 
   return (
     <div style={s.page} className="court-lines sweep-light">

@@ -21,6 +21,7 @@ import { TutorModule } from './tutor/tutor.module';
 import { AcademiesModule } from './academies/academies.module';
 import { HealthModule } from './health/health.module';
 import { AiModule } from './ai/ai.module';
+import { AlertsModule } from './alerts/alerts.module';
 import { ExercisesModule } from './exercises/exercises.module';
 import { TheoryModule } from './theory/theory.module';
 import { UsernameModule } from './username/username.module';
@@ -68,6 +69,7 @@ import { StudyPlansModule } from './study-plans/study-plans.module';
     AcademiesModule,
     HealthModule,
     AiModule,
+    AlertsModule,
     ExercisesModule,
     TheoryModule,
     StudyPlansModule,
